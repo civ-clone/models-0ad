@@ -43,13 +43,15 @@ Lighthouse), the Ptolemies' library (the Great Library) and the Han imperial aca
   - the unit types it draws, each by one model, and the plants, each by one model;
   - a scale where it isn't the set's own, a pose where it isn't the first frame of its idle animation, and the
     largest a texture may be in its atlas (`atlas`) where it isn't the roster's;
-  - the Wonders it draws (`wonders`), the props left off (`drop`: the Colossus' scaffold cover, the library's date
-    palms, as the map grows its own plants round a Wonder, and a bolt loaded on a building's defences) and how far it's
-    turned about up (`turn`: the Lighthouse, its long quay laid across its site).
+  - the Wonders it draws (`wonders`), the props left off (`drop`: the library's date palms, as the map grows its own
+    plants round a Wonder) and how far it's turned about up (`turn`: the Lighthouse, its long quay laid across its
+    site).
 
   The converter puts an actor's props together as 0 A.D. does: a variant's props replace those on the points it names,
   and a point can hold any number of them. So the horsemen's, the chariot's and the trader's horses have their manes,
-  the trader's its blanket, the trireme its sails, and the teak its leaves.
+  the trader's its blanket, the trireme its sails, and the teak its leaves. As in 0 A.D., what a unit shoots (a prop at
+  `projectile`) isn't drawn on it. A Wonder is cut at the ground, where 0 A.D. sinks its foundations into its
+  terrain.
 
   The set no longer draws `Warrior`, `Settlers`, `Knight`, `Explorer` or `Sail`. civ.one draws those with the models
   in [models-realistic-cc0](https://github.com/civ-clone/models-realistic-cc0), which fit Civilization's units better

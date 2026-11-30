@@ -23,7 +23,7 @@
   terrain of its own) and each Wonder (by the engine's name for it), and no file in models/ is left over.
 - A Wonder's model is no more than the map draws of one: WONDER_TRIANGLES triangles, WONDER_BYTES bytes and atlases
   WONDER_ATLAS wide. It's cut at the ground (`--ground`), so it stands on its origin with nothing below it, as one at
-  sea (the Colossus, Magellan's and Darwin's) does at the waterline.
+  sea (the Colossus, Magellan's and Darwin's) does at the waterline. It keeps its owner's colour, as the map tints it.
 """
 import hashlib
 import json
@@ -306,8 +306,12 @@ for name, entry in roster['models'].items():
             problem(f'{name}: {os.path.getsize(path):,} bytes, more than a Wonder\'s {WONDER_BYTES:,}')
         if measured['widest'] > WONDER_ATLAS:
             problem(f'{name}: an atlas {measured["widest"]} wide, more than a Wonder\'s {WONDER_ATLAS}')
-        if measured['lowest'] < -0.001:
-            problem(f'{name}: a Wonder stands on its origin (at sea, at the waterline), with nothing below it')
+        if abs(measured['lowest']) > 0.001:
+            problem(f'{name}: a Wonder stands on its origin (at sea, at the waterline), with nothing below it, '
+                    f'not {measured["lowest"]:+.3f} from it')
+        # As the map tints a Wonder by its owner, as 0 A.D. does.
+        if not any(m.get('extras', {}).get('playerColour') for m in gltf.get('materials', [])):
+            problem(f'{name}: a Wonder keeps its owner\'s colour (extras.playerColour), as the map tints it')
 
 for name in models:
     if name not in roster['models']:

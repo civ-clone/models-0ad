@@ -194,10 +194,7 @@
         "none",
         0
       ],
-      "atlas": 256,
-      "drop": [
-        "props/structures/wonders/colossus_cover.xml"
-      ]
+      "atlas": 256
     },
     "lighthouse": {
       "actor": "structures/ptolemies/lighthouse.xml",
@@ -209,10 +206,7 @@
         0
       ],
       "atlas": 512,
-      "turn": 90,
-      "drop": [
-        "props/units/siege_artillery/bolt_projectile_med.xml"
-      ]
+      "turn": 90
     },
     "library": {
       "actor": "structures/ptolemies/library.xml",
@@ -240,10 +234,7 @@
         "none",
         0
       ],
-      "atlas": 512,
-      "drop": [
-        "props/units/siege_artillery/bolt_projectile_med.xml"
-      ]
+      "atlas": 512
     }
   }
 }

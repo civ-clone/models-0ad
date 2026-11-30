@@ -36,7 +36,7 @@ parser.add_argument('--max', type=int, default=128)
 parser.add_argument('--report', action='store_true')
 parser.add_argument('--source', default='', help="the 0 A.D. commit the art is from, recorded in what's written")
 parser.add_argument('--ground', action='store_true',
-                    help='cut it at the ground: what 0 A.D. sinks below its origin left out, or raised to it')
+                    help='cut it at the ground: what 0 A.D. sinks below its origin left out')
 parser.add_argument('--turn', type=float, default=0, help='degrees to turn it about up, counter-clockwise from above')
 parser.add_argument('--drop', action='append', default=[], help='a prop actor to leave off, with its own props (repeatable)')
 OPTIONS = parser.parse_args()
@@ -86,6 +86,7 @@ def under_art(*parts):
 
 REPORT = OPTIONS.report
 DROP = set(OPTIONS.drop)
+DROPPED = set()
 
 # ---- matrices: row-major 4x4 lists, column vectors (M x v), as COLLADA writes them.
 
@@ -678,7 +679,11 @@ def place(builder, rel, at, depth=0):
                 nw = mul(at, mul(dae.axis, dae.world(inst, posed)))
                 builder.add(key, material, [(point(nw, positions[vi]), vector(nw, n), t) for vi, n, t in corners])
     for attach, prop in a['props']:
+        # 0 A.D. never draws a prop at `projectile`: it's what the unit shoots, launched from there.
+        if attach == 'projectile':
+            continue
         if prop in DROP:
+            DROPPED.add(prop)
             continue
         if attach == 'root' or dae is None:
             where = at
@@ -936,17 +941,38 @@ place(builder, ACTOR, I4 if not OPTIONS.turn else [
     math.cos(TURN), -math.sin(TURN), 0, 0, math.sin(TURN), math.cos(TURN), 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
 if builder.tris == 0:
     fail('nothing to draw')
+if DROP - DROPPED:
+    fail(f'nothing to leave off as {sorted(DROP - DROPPED)}')
 if OPTIONS.ground:
     # As a building stands on the map's ground, not on the foundations 0 A.D. sinks into its terrain (or, at sea, into
-    #  the water): a triangle wholly below its origin is left out, and the corners of one partly below are raised to it.
+    #  the water), it's cut at its origin: a triangle wholly below it is left out, and one partly below is cut where it
+    #  meets it, its new corners' places, normals and texture taken along the edges they're on.
+    def meet(a, b):
+        (pa, na, ta), (pb, nb, tb) = a, b
+        s = pa[2] / (pa[2] - pb[2])
+        p = tuple(x + (y - x) * s for x, y in zip(pa, pb))
+        return (p[0], p[1], 0.0), tuple(x + (y - x) * s for x, y in zip(na, nb)), tuple(x + (y - x) * s for x, y in zip(ta, tb))
+
     for key, corners in builder.prims.items():
         kept = []
         for i in range(0, len(corners), 3):
             tri = corners[i:i + 3]
-            if max(p[2] for p, _, _ in tri) <= 0:
-                builder.tris -= 1
+            if min(p[2] for p, _, _ in tri) >= 0:
+                kept += tri
                 continue
-            kept += [((p[0], p[1], max(p[2], 0.0)), n, t) for p, n, t in tri]
+            # Its outline above the ground, in the same turn, then laid as a fan.
+            outline = []
+            for j, a in enumerate(tri):
+                b = tri[(j + 1) % 3]
+                if a[0][2] >= 0:
+                    outline.append(a)
+                if (a[0][2] >= 0) != (b[0][2] >= 0):
+                    outline.append(meet(a, b))
+            for j in range(1, len(outline) - 1):
+                fan = [outline[0], outline[j], outline[j + 1]]
+                if len({c[0] for c in fan}) == 3:
+                    kept += fan
         builder.prims[key] = kept
+    builder.tris = sum(len(corners) for corners in builder.prims.values()) // 3
 extent, atlas_bytes = write_glb(builder, OUT)
 print(f'{os.path.basename(OUT)}: {builder.tris} tris, {os.path.getsize(OUT)} bytes ({atlas_bytes} of atlas), extent {extent}')

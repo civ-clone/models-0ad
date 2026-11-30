@@ -25,7 +25,7 @@
   "models": {
     "hoplite": {
       "file": "models/hoplite.glb",
-      "sha256": "52a3ea868f79a46aa21de17867ec98c43baad3cbbf8ccd912d1e623c9319d503",
+      "sha256": "9e87f915cdba9296ee5221e7ade6209155cc6c59d4dea18df7a35c73933b0e18",
       "extent": {
         "across": [
           -0.87,
@@ -47,7 +47,7 @@
     },
     "archer": {
       "file": "models/archer.glb",
-      "sha256": "ef111e120e92bf822a415ec19309a3b55ecbdb2b10abc5a87d76db2563b98f95",
+      "sha256": "722acfb726e388932ac8dbf67cd08b65f3aec1a7b680f7909965babbcb0d515e",
       "extent": {
         "across": [
           -1.515,
@@ -69,7 +69,7 @@
     },
     "legionary": {
       "file": "models/legionary.glb",
-      "sha256": "c0a3164c7397451af871980b2c4cd69ca046f075dad29692fd161811aba1dd73",
+      "sha256": "fbfbe26024757f36e231d9db325696761a14dca944bf0c66419dfa876b2bc3fd",
       "extent": {
         "across": [
           -0.925,
@@ -91,7 +91,7 @@
     },
     "pikeman": {
       "file": "models/pikeman.glb",
-      "sha256": "7280f7f96887106712be6c56d6522f30f312b0db9d1f01ee94a9a9a955abc530",
+      "sha256": "9717bcef3a6e7e2c753bfb68b8dba23c97892103511d8c21a09835598060d383",
       "extent": {
         "across": [
           -0.87,
@@ -114,7 +114,7 @@
     "horseman": {
       "file": "models/horseman.glb",
       "scale": 0.02925,
-      "sha256": "e84d4923d61a1e379060668addba8164931eda641b0cabb45f17903b8b34136e",
+      "sha256": "09844f6ecaa9f0d8c88039bf858148ad160260855cfcb641ef58028d85855bd5",
       "extent": {
         "across": [
           -1.259,
@@ -137,7 +137,7 @@
     "chariot": {
       "file": "models/chariot.glb",
       "scale": 0.02925,
-      "sha256": "2c453124cd80379a8313c39d795dcab57cf9da40337f32f8e0d5735ee9f9bb96",
+      "sha256": "9afa9ff4c08e8c68d913350165b0cb87715047ba8af23fca44a96e65d78ae790",
       "extent": {
         "across": [
           -1.903,
@@ -159,7 +159,7 @@
     },
     "elephant": {
       "file": "models/elephant.glb",
-      "sha256": "3150c43d89806a729a702c6f3b75fb1f67267efaa770c71475c29c665633a270",
+      "sha256": "e02ad0b12c9347249960c728f119bf30297b490f9365cf179361027a526e80b1",
       "extent": {
         "across": [
           -2.845,
@@ -182,7 +182,7 @@
     "onager": {
       "file": "models/onager.glb",
       "scale": 0.03,
-      "sha256": "d1a87aa058eae98938e6c89b0c7df27aded81b6acca78d13efba3573da8dca25",
+      "sha256": "14939cd43deefdf8cbe93c1d65c7d33091c9b3ce62d830568206f727f3f82914",
       "extent": {
         "across": [
           -3.419,
@@ -205,7 +205,7 @@
     "trader": {
       "file": "models/trader.glb",
       "scale": 0.03,
-      "sha256": "8015ec2c836790bbc32a768d3a92305d28c53acebb92d309c20752f7b4cd275c",
+      "sha256": "5f1da53dd59831ddb6bf64ade1233dd3c8a7b8d8c9d99a5740d3fe1fddaa3f3c",
       "extent": {
         "across": [
           -1.879,
@@ -228,7 +228,7 @@
     "trireme": {
       "file": "models/trireme.glb",
       "scale": 0.0067,
-      "sha256": "cb154c493b04bbff1dd3eddbe38fde3f4780b378d3ed52b762cc1eb53e67bccf",
+      "sha256": "352d5d2f8e014ce56dd143f4f5c1a53384802e8dc491c7d04082854e875738e9",
       "extent": {
         "across": [
           -12.35,
@@ -250,7 +250,7 @@
     },
     "pine": {
       "file": "models/pine.glb",
-      "sha256": "1ea99c32cce4aece9f56a9749291992ee8f7ffcbe63fcd4b06389c581977c2da",
+      "sha256": "56d256e02b5bb3f4c3a86df3cf0db7ba29b924fbd8ae4678ea6a08aa059c47e5",
       "extent": {
         "across": [
           -8.141,
@@ -272,7 +272,7 @@
     },
     "beech": {
       "file": "models/beech.glb",
-      "sha256": "23275b1c8684740f0d5ceb9d18c1d609e82b041ba8e3459de80bbd3e7481884f",
+      "sha256": "59a62c680858aa377757c637ce654a8751c2a1d94ed1d856c656d8d0faebe3ea",
       "extent": {
         "across": [
           -5.321,
@@ -294,7 +294,7 @@
     },
     "teak": {
       "file": "models/teak.glb",
-      "sha256": "c91734a2820dd4700e27cdde1545400b53609c2330f38361437a7f626978cc27",
+      "sha256": "293a6a6f58d8e3b633b49b922be391aa4719e7293a73b70a040f31f78e86e8e8",
       "extent": {
         "across": [
           -12.789,
@@ -316,7 +316,7 @@
     },
     "date-palm": {
       "file": "models/date-palm.glb",
-      "sha256": "53b88bbd17cb3b67c99c54e91b8511a8287ffee91d564dca67ad24e7b7fb332e",
+      "sha256": "4e534816954a4269d04e64cab813c6e92fff2beefe472ac9d482b4b1850fb477",
       "extent": {
         "across": [
           -6.591,
@@ -338,7 +338,7 @@
     },
     "dead-tree": {
       "file": "models/dead-tree.glb",
-      "sha256": "717775c0e3a5c16972c9c9f9c68d0ae512731e9ab037450ee4ed55875af71c4e",
+      "sha256": "a9dc7b9cab7e885fd305b2ed71ecfd5dce5f0e017100e28ed4c70a809bddeff7",
       "extent": {
         "across": [
           -7.612,
@@ -360,7 +360,7 @@
     },
     "fir": {
       "file": "models/fir.glb",
-      "sha256": "d281b4774665031872d8e78e73702d311a55aa2566649fa3f0368a4ae3eb4138",
+      "sha256": "227117cfab5793a4382390beed91a8f730f1b5c0f4f6aedebb96d17abd8f4deb",
       "extent": {
         "across": [
           -4.57,
@@ -382,7 +382,7 @@
     },
     "large-oak": {
       "file": "models/large-oak.glb",
-      "sha256": "27b5120a969f56d28464a98560b0199fbd4cc5070e48f864f9cb50d90101adb9",
+      "sha256": "07e6f898824decf6dcb591f65fb777739fbf794bb34af3f15c981465bc443809",
       "extent": {
         "across": [
           -9.852,
@@ -404,7 +404,7 @@
     },
     "holm-oak": {
       "file": "models/holm-oak.glb",
-      "sha256": "9420eae6a0ef22881bf6493a310154af95994bf9c451ca27689cf502ecaa3b78",
+      "sha256": "0056cf24cae6397aae69c1c4682c57868ef6c395a697d156a3a09bf9e3e31e23",
       "extent": {
         "across": [
           -9.356,
@@ -426,7 +426,7 @@
     },
     "tropical-tree": {
       "file": "models/tropical-tree.glb",
-      "sha256": "40490ba2a2f7f25bcfc4f670cb37f3f9f535ca00420d7fdc609baa305efca81f",
+      "sha256": "ed7c4b0088cd1928b1ac2dcce6ec662ba63306c69eaa53e1104d8fe3ff81fbbc",
       "extent": {
         "across": [
           -13.535,
@@ -448,7 +448,7 @@
     },
     "banana": {
       "file": "models/banana.glb",
-      "sha256": "49b82f0d34dc33faa1a7ce87879d1cdca401dccd4abea619319ea2dd944045c2",
+      "sha256": "7cc544f943970c4ba2e0c29df8a2bf56913dea7edd29158e8d33cc5908e78708",
       "extent": {
         "across": [
           -4.223,
@@ -470,15 +470,15 @@
     },
     "colossus": {
       "file": "models/colossus.glb",
-      "sha256": "69b3b12267a356e0d1e17864b4f3058f3c2e91a51dfde36b42714ad9d90e3225",
+      "sha256": "472dc232b722ce7a1fb9232113b3e74601c5ce746e6a05112077b62bfe3dbe79",
       "extent": {
         "across": [
-          -7.79,
+          -7.572,
           8.452
         ],
         "along": [
-          -7.79,
-          7.79
+          -7.572,
+          7.572
         ],
         "height": 38.537
       },
@@ -487,18 +487,15 @@
         "pose": [
           "none",
           0
-        ],
-        "drop": [
-          "props/structures/wonders/colossus_cover.xml"
         ]
       }
     },
     "lighthouse": {
       "file": "models/lighthouse.glb",
-      "sha256": "dc82b090ec84d2691be7edc1fa089779f1c04dc0d8d6603b1d6109a98d6a5604",
+      "sha256": "e2c283208fe967710666d562e0947cc6b28de6f61c9a6b575d18534a466433ce",
       "extent": {
         "across": [
-          -19.989,
+          -19.912,
           8.932
         ],
         "along": [
@@ -513,15 +510,12 @@
           "none",
           0
         ],
-        "drop": [
-          "props/units/siege_artillery/bolt_projectile_med.xml"
-        ],
         "turn": 90
       }
     },
     "library": {
       "file": "models/library.glb",
-      "sha256": "1d714f6fc6854e6709fa9d4287b7a83ce3930850011a265a4a5a8fe39b0270d0",
+      "sha256": "29837fd531d4cafc486977a4af60c0b467de6ae35272624ded5ba4d89deae627",
       "extent": {
         "across": [
           -11.745,
@@ -549,7 +543,7 @@
     },
     "academy": {
       "file": "models/academy.glb",
-      "sha256": "693c651478c3c93cba7a1caea01e8e8733b5860109d52fc5ce20e1333e48e0e6",
+      "sha256": "943f5d3888bb0f7b798ca36a192ab2f54cc748dca3ab406049df67e4339786a6",
       "extent": {
         "across": [
           -10.83,
@@ -557,7 +551,7 @@
         ],
         "along": [
           -10.216,
-          12.188
+          12.185
         ],
         "height": 16.559
       },
@@ -566,9 +560,6 @@
         "pose": [
           "none",
           0
-        ],
-        "drop": [
-          "props/units/siege_artillery/bolt_projectile_med.xml"
         ]
       }
     }
