@@ -19,6 +19,14 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 # A plant as the 3D map names it: a kind, as `conifer` or `deadTree`, or a kind on a terrain (`Jungle:broadleaf`).
 PLANT = r'([A-Z][A-Za-z]*:)?[a-z][A-Za-z]*'
+# The Wonders the 3D map lays on their sites, by the engine's names for them (the Great Wall it draws along a city's edge).
+WONDERS = {
+    'Pyramids', 'HangingGardens', 'Colossus', 'Lighthouse', 'GreatLibrary', 'Oracle', 'SunTzusWarAcademy',
+    'KingRichardsCrusade', 'MarcoPolosEmbassy', 'MichelangelosChapel', 'CopernicusObservatory', 'MagellansExpedition',
+    'ShakespearesTheatre', 'LeonardosWorkshop', 'JsBachsCathedral', 'IsaacNewtonsCollege', 'AdamSmithsTradingCompany',
+    'DarwinsVoyage', 'StatueOfLiberty', 'EiffelTower', 'WomensSuffrage', 'HooverDam', 'ManhattanProject',
+    'UnitedNations', 'ApolloProgram', 'SetiProgram', 'CureForCancer',
+}
 ROOT = os.path.dirname(HERE)
 
 parser = argparse.ArgumentParser(description='Builds the models and the manifest from roster.json.')
@@ -40,9 +48,10 @@ if only is not None:
 
 drawn_by = {}
 grown_by = {}
+raised_by = {}
 for name, entry in roster['models'].items():
-    if not entry.get('units') and not entry.get('plants'):
-        sys.exit(f'{name}: draws no unit and no plant in roster.json')
+    if not entry.get('units') and not entry.get('plants') and not entry.get('wonders'):
+        sys.exit(f'{name}: draws no unit, plant or Wonder in roster.json')
     for unit in entry.get('units', []):
         if unit in drawn_by:
             sys.exit(f'unit {unit}: drawn by both {drawn_by[unit]} and {name} in roster.json')
@@ -54,6 +63,13 @@ for name, entry in roster['models'].items():
         if plant in grown_by:
             sys.exit(f'plant {plant}: drawn by both {grown_by[plant]} and {name} in roster.json')
         grown_by[plant] = name
+    # The Wonders it draws, by the engine's names for them (`Pyramids`), as the 3D map lays one on its site.
+    for wonder in entry.get('wonders', []):
+        if wonder not in WONDERS:
+            sys.exit(f'Wonder {wonder}: not one of the engine\'s Wonders the 3D map draws')
+        if wonder in raised_by:
+            sys.exit(f'Wonder {wonder}: drawn by both {raised_by[wonder]} and {name} in roster.json')
+        raised_by[wonder] = name
 
 # The converter, by its contents, as it records itself in what it writes.
 converter = hashlib.sha256(open(os.path.join(HERE, 'convert.py'), 'rb').read()).hexdigest()[:16]
@@ -75,6 +91,14 @@ def pose_of(entry):
 
 def atlas_of(entry):
     return entry.get('atlas', roster['atlas'])
+
+
+def drop_of(entry):
+    return sorted(entry.get('drop', []))
+
+
+def turn_of(entry):
+    return entry.get('turn', 0)
 
 
 models = {}
@@ -99,6 +123,10 @@ for name, entry in roster['models'].items():
                 str(atlas_of(entry)),
                 '--source',
                 source['commit'],
+                *[arg for actor in drop_of(entry) for arg in ('--drop', actor)],
+                *(['--turn', str(turn_of(entry))] if turn_of(entry) else []),
+                # A Wonder stands on the map's ground, cut where 0 A.D.'s terrain would hide it.
+                *(['--ground'] if entry.get('wonders') else []),
             ],
             capture_output=True,
             text=True,
@@ -113,12 +141,17 @@ for name, entry in roster['models'].items():
     built = glb_json(out)['scenes'][0]['extras']
     # Taken as it is: it must have been built from the actor, in the pose and with the atlas the roster says, from the
     #  commit it names, by this converter.
-    if [built.get(key) for key in ('actor', 'pose', 'atlas', 'source', 'converter')] != [
+    if [built.get(key) for key in ('actor', 'pose', 'atlas', 'source', 'converter')] + [
+        built.get('drop', []), built.get('turn', 0), built.get('ground', False)
+    ] != [
         entry['actor'],
         [anim, frame],
         atlas_of(entry),
         source['commit'],
         converter,
+        drop_of(entry),
+        turn_of(entry),
+        bool(entry.get('wonders')),
     ]:
         sys.exit(f'{name}: models/{name}.glb was built otherwise than roster.json says, or by another converter: build it')
     models[name] = {
@@ -126,7 +159,12 @@ for name, entry in roster['models'].items():
         **({'scale': entry['scale']} if 'scale' in entry else {}),
         'sha256': hashlib.sha256(open(out, 'rb').read()).hexdigest(),
         'extent': built['extent'],
-        'from': {'actor': entry['actor'], 'pose': [anim, frame]},
+        'from': {
+            'actor': entry['actor'],
+            'pose': [anim, frame],
+            **({'drop': drop_of(entry)} if drop_of(entry) else {}),
+            **({'turn': turn_of(entry)} if turn_of(entry) else {}),
+        },
     }
 
 licence = {'name': 'CC BY-SA 3.0', 'url': 'https://creativecommons.org/licenses/by-sa/3.0/'}
@@ -166,6 +204,7 @@ manifest = {
         'plant': {
             plant: grown_by[plant] for plant in grown_by
         },
+        **({'wonder': dict(raised_by)} if raised_by else {}),
     },
 }
 
@@ -174,5 +213,5 @@ with open(os.path.join(ROOT, 'manifest.json'), 'w') as f:
 
 print(
     f'manifest.json: {len(models)} models, {len(manifest["names"]["unit"])} unit types, '
-    f'{len(manifest["names"]["plant"])} plants'
+    f'{len(manifest["names"]["plant"])} plants, {len(raised_by)} Wonders'
 )

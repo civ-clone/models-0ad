@@ -25,7 +25,7 @@
   "models": {
     "hoplite": {
       "file": "models/hoplite.glb",
-      "sha256": "b2b702e762e0741c7668ceb82cb1564635ecb5fe983095d4847b84935bf18749",
+      "sha256": "52a3ea868f79a46aa21de17867ec98c43baad3cbbf8ccd912d1e623c9319d503",
       "extent": {
         "across": [
           -0.87,
@@ -47,7 +47,7 @@
     },
     "archer": {
       "file": "models/archer.glb",
-      "sha256": "00c92556b65460d7f6e378c8d6d8711541ca7374c5ac883ad198e8b7d3fa1fe1",
+      "sha256": "ef111e120e92bf822a415ec19309a3b55ecbdb2b10abc5a87d76db2563b98f95",
       "extent": {
         "across": [
           -1.515,
@@ -69,7 +69,7 @@
     },
     "legionary": {
       "file": "models/legionary.glb",
-      "sha256": "3e6a2a49d667d2ab9d51d9bb4045c9b877040ee6b10eda4585c17e7e713f85b3",
+      "sha256": "c0a3164c7397451af871980b2c4cd69ca046f075dad29692fd161811aba1dd73",
       "extent": {
         "across": [
           -0.925,
@@ -91,7 +91,7 @@
     },
     "pikeman": {
       "file": "models/pikeman.glb",
-      "sha256": "8cd070d4deb325188646426282305dac91a7486f23db91dc379cee2b122587b5",
+      "sha256": "7280f7f96887106712be6c56d6522f30f312b0db9d1f01ee94a9a9a955abc530",
       "extent": {
         "across": [
           -0.87,
@@ -114,7 +114,7 @@
     "horseman": {
       "file": "models/horseman.glb",
       "scale": 0.02925,
-      "sha256": "01b526112b97d18cf6fa7b07850e2044c908174b0391f44ef30e2ba63c010ca6",
+      "sha256": "e84d4923d61a1e379060668addba8164931eda641b0cabb45f17903b8b34136e",
       "extent": {
         "across": [
           -1.259,
@@ -137,7 +137,7 @@
     "chariot": {
       "file": "models/chariot.glb",
       "scale": 0.02925,
-      "sha256": "32e0e193326b7283b9cdd7aeade4ede2ec8fa61d0a1488831b2574c76b1f824c",
+      "sha256": "2c453124cd80379a8313c39d795dcab57cf9da40337f32f8e0d5735ee9f9bb96",
       "extent": {
         "across": [
           -1.903,
@@ -145,7 +145,7 @@
         ],
         "along": [
           -3.851,
-          5.78
+          5.794
         ],
         "height": 5.572
       },
@@ -159,7 +159,7 @@
     },
     "elephant": {
       "file": "models/elephant.glb",
-      "sha256": "295945d198618e81038f0bd83b42c4db1b775d5d6e1bf48dfb3418982ef0fafe",
+      "sha256": "3150c43d89806a729a702c6f3b75fb1f67267efaa770c71475c29c665633a270",
       "extent": {
         "across": [
           -2.845,
@@ -182,7 +182,7 @@
     "onager": {
       "file": "models/onager.glb",
       "scale": 0.03,
-      "sha256": "add970bbc4e7b822cb48e9d871ac6c1a1f6e81b4c59f6a82cca731f80c7dab21",
+      "sha256": "d1a87aa058eae98938e6c89b0c7df27aded81b6acca78d13efba3573da8dca25",
       "extent": {
         "across": [
           -3.419,
@@ -205,7 +205,7 @@
     "trader": {
       "file": "models/trader.glb",
       "scale": 0.03,
-      "sha256": "4e276a0a91fa52b2c9fba219f3346813f9de2bfea12ca7d98fbc6b58aa4a73d5",
+      "sha256": "8015ec2c836790bbc32a768d3a92305d28c53acebb92d309c20752f7b4cd275c",
       "extent": {
         "across": [
           -1.879,
@@ -228,7 +228,7 @@
     "trireme": {
       "file": "models/trireme.glb",
       "scale": 0.0067,
-      "sha256": "2610ee44d5d4334b08ead401f96dd5da4118d028a26e18309b240120cf5935c3",
+      "sha256": "cb154c493b04bbff1dd3eddbe38fde3f4780b378d3ed52b762cc1eb53e67bccf",
       "extent": {
         "across": [
           -12.35,
@@ -250,7 +250,7 @@
     },
     "pine": {
       "file": "models/pine.glb",
-      "sha256": "3358a1292021f234ae43db6162dee00552cd5072f39cf274efa818d4c5f83ea2",
+      "sha256": "1ea99c32cce4aece9f56a9749291992ee8f7ffcbe63fcd4b06389c581977c2da",
       "extent": {
         "across": [
           -8.141,
@@ -272,7 +272,7 @@
     },
     "beech": {
       "file": "models/beech.glb",
-      "sha256": "87bd733b825c4df7b195fbb0fd9b4499f4821b449fa3d2119f6e8bc0072c1ecf",
+      "sha256": "23275b1c8684740f0d5ceb9d18c1d609e82b041ba8e3459de80bbd3e7481884f",
       "extent": {
         "across": [
           -5.321,
@@ -294,17 +294,17 @@
     },
     "teak": {
       "file": "models/teak.glb",
-      "sha256": "4dc71045d8059a7b0a81fd1faea75d20a6bd04345761cb873738d895e994334c",
+      "sha256": "c91734a2820dd4700e27cdde1545400b53609c2330f38361437a7f626978cc27",
       "extent": {
         "across": [
-          -11.271,
-          12.605
+          -12.789,
+          12.866
         ],
         "along": [
           -11.54,
           13.574
         ],
-        "height": 30.16
+        "height": 30.902
       },
       "from": {
         "actor": "flora/trees/teak.xml",
@@ -316,7 +316,7 @@
     },
     "date-palm": {
       "file": "models/date-palm.glb",
-      "sha256": "3d16bf003a9707260b14b31f2e349e7ef0d0a7dfc728dd332ab2aeb267cae123",
+      "sha256": "53b88bbd17cb3b67c99c54e91b8511a8287ffee91d564dca67ad24e7b7fb332e",
       "extent": {
         "across": [
           -6.591,
@@ -338,7 +338,7 @@
     },
     "dead-tree": {
       "file": "models/dead-tree.glb",
-      "sha256": "dca280a05372e0060ab0b309a0071b506c2b7928eefcec06c24355d74d91efbb",
+      "sha256": "717775c0e3a5c16972c9c9f9c68d0ae512731e9ab037450ee4ed55875af71c4e",
       "extent": {
         "across": [
           -7.612,
@@ -360,7 +360,7 @@
     },
     "fir": {
       "file": "models/fir.glb",
-      "sha256": "078735fa58be28487f1d4546b3b54f6b7a004c4cbb9b24797676a87e1b6fe243",
+      "sha256": "d281b4774665031872d8e78e73702d311a55aa2566649fa3f0368a4ae3eb4138",
       "extent": {
         "across": [
           -4.57,
@@ -382,7 +382,7 @@
     },
     "large-oak": {
       "file": "models/large-oak.glb",
-      "sha256": "0b366fd088f1927c1007741848ff0f20fc5fe97a8b86e767a7bd9f628c91c0b4",
+      "sha256": "27b5120a969f56d28464a98560b0199fbd4cc5070e48f864f9cb50d90101adb9",
       "extent": {
         "across": [
           -9.852,
@@ -404,7 +404,7 @@
     },
     "holm-oak": {
       "file": "models/holm-oak.glb",
-      "sha256": "75efdd18fcf2d94b710b07146286678efb4cab809970b703215ca27233be5a71",
+      "sha256": "9420eae6a0ef22881bf6493a310154af95994bf9c451ca27689cf502ecaa3b78",
       "extent": {
         "across": [
           -9.356,
@@ -426,7 +426,7 @@
     },
     "tropical-tree": {
       "file": "models/tropical-tree.glb",
-      "sha256": "72cebe848fbbe36598008ec5c8e90524852013d1b958b0bc3c0ca738e61765a9",
+      "sha256": "40490ba2a2f7f25bcfc4f670cb37f3f9f535ca00420d7fdc609baa305efca81f",
       "extent": {
         "across": [
           -13.535,
@@ -448,7 +448,7 @@
     },
     "banana": {
       "file": "models/banana.glb",
-      "sha256": "4b5883a36cec815b8323837111dca540855b66300b937d0774d804a2802d1622",
+      "sha256": "49b82f0d34dc33faa1a7ce87879d1cdca401dccd4abea619319ea2dd944045c2",
       "extent": {
         "across": [
           -4.223,
@@ -465,6 +465,110 @@
         "pose": [
           "none",
           0
+        ]
+      }
+    },
+    "colossus": {
+      "file": "models/colossus.glb",
+      "sha256": "69b3b12267a356e0d1e17864b4f3058f3c2e91a51dfde36b42714ad9d90e3225",
+      "extent": {
+        "across": [
+          -7.79,
+          8.452
+        ],
+        "along": [
+          -7.79,
+          7.79
+        ],
+        "height": 38.537
+      },
+      "from": {
+        "actor": "structures/wonders/colossus_of_rhodes_covered.xml",
+        "pose": [
+          "none",
+          0
+        ],
+        "drop": [
+          "props/structures/wonders/colossus_cover.xml"
+        ]
+      }
+    },
+    "lighthouse": {
+      "file": "models/lighthouse.glb",
+      "sha256": "dc82b090ec84d2691be7edc1fa089779f1c04dc0d8d6603b1d6109a98d6a5604",
+      "extent": {
+        "across": [
+          -19.989,
+          8.932
+        ],
+        "along": [
+          -8.755,
+          9.108
+        ],
+        "height": 37.654
+      },
+      "from": {
+        "actor": "structures/ptolemies/lighthouse.xml",
+        "pose": [
+          "none",
+          0
+        ],
+        "drop": [
+          "props/units/siege_artillery/bolt_projectile_med.xml"
+        ],
+        "turn": 90
+      }
+    },
+    "library": {
+      "file": "models/library.glb",
+      "sha256": "1d714f6fc6854e6709fa9d4287b7a83ce3930850011a265a4a5a8fe39b0270d0",
+      "extent": {
+        "across": [
+          -11.745,
+          11.745
+        ],
+        "along": [
+          -16.988,
+          13.018
+        ],
+        "height": 17.659
+      },
+      "from": {
+        "actor": "structures/ptolemies/library.xml",
+        "pose": [
+          "none",
+          0
+        ],
+        "drop": [
+          "flora/trees/palm_date_new.xml",
+          "flora/trees/palm_date_new_2.xml",
+          "flora/trees/palm_date_new_3.xml",
+          "flora/trees/palm_date_new_4.xml"
+        ]
+      }
+    },
+    "academy": {
+      "file": "models/academy.glb",
+      "sha256": "693c651478c3c93cba7a1caea01e8e8733b5860109d52fc5ce20e1333e48e0e6",
+      "extent": {
+        "across": [
+          -10.83,
+          10.83
+        ],
+        "along": [
+          -10.216,
+          12.188
+        ],
+        "height": 16.559
+      },
+      "from": {
+        "actor": "structures/han/academy.xml",
+        "pose": [
+          "none",
+          0
+        ],
+        "drop": [
+          "props/units/siege_artillery/bolt_projectile_med.xml"
         ]
       }
     }
@@ -493,6 +597,12 @@
       "oak": "holm-oak",
       "tropical": "tropical-tree",
       "banana": "banana"
+    },
+    "wonder": {
+      "Colossus": "colossus",
+      "Lighthouse": "lighthouse",
+      "GreatLibrary": "library",
+      "SunTzusWarAcademy": "academy"
     }
   }
 }

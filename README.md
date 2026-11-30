@@ -1,6 +1,6 @@
 # models-0ad
 
-Units and trees for [civ.one](https://civ.one)'s 3D map, converted from [0 A.D.](https://play0ad.com/)'s art by
+Units, trees and Wonders for [civ.one](https://civ.one)'s 3D map, converted from [0 A.D.](https://play0ad.com/)'s art by
 [Wildfire Games](https://www.wildfiregames.com/), under
 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
@@ -8,7 +8,8 @@ Units and trees for [civ.one](https://civ.one)'s 3D map, converted from [0 A.D.]
 Roman era. So this set covers the early units, and the 3D map draws the rest with its own figures, or with other
 sets. Its trees are as finely made, and few-sided enough to stand by the thousand in a forest: a pine and a fir; a
 large oak, a holm oak and a beech, drawn as the map's birch; a teak, a tropical tree, a date palm and a banana; and a
-dead tree.
+dead tree. And it draws four of the ancient Wonders from 0 A.D.'s own: the Colossus of Rhodes, the Pharos (the
+Lighthouse), the Ptolemies' library (the Great Library) and the Han imperial academy (Sun Tzu's War Academy).
 
 ## What's here
 
@@ -25,6 +26,11 @@ dead tree.
   - the scale it's drawn at, and any model's own where it isn't the set's;
   - each model's file and its SHA-256, how far it reaches (`extent`, in its own units), and its source;
   - which unit types each model draws (`names.unit`, by the engine's names for them);
+  - which Wonders each model draws (`names.wonder`, by the engine's names for them), one model each, laid on its site
+    in a city as the map lays a Wonder: still, sized to the site, and in its owner's colour where its mask says. Each
+    stands on its origin with nothing below it, cut at the ground where 0 A.D. sinks its foundations into the terrain
+    (the Colossus at the waterline, its pedestal's foot), and is no more than the map draws of one: 12,000 triangles,
+    2 MB, and atlases 1,024 wide;
   - which plants each model draws (`names.plant`), by the 3D map's kinds of plant: here the trees, `conifer`, `fir`,
     `broadleaf`, `oak`, `birch`, `tropical`, `palm`, `banana` and `deadTree`, or a kind on a terrain of its own, as
     `Jungle:broadleaf`, which is meant to be looked up first. Where a set has no model for a kind, the map draws its
@@ -36,7 +42,14 @@ dead tree.
   - each model's 0 A.D. actor;
   - the unit types it draws, each by one model, and the plants, each by one model;
   - a scale where it isn't the set's own, a pose where it isn't the first frame of its idle animation, and the
-    largest a texture may be in its atlas (`atlas`) where it isn't the roster's.
+    largest a texture may be in its atlas (`atlas`) where it isn't the roster's;
+  - the Wonders it draws (`wonders`), the props left off (`drop`: the Colossus' scaffold cover, the library's date
+    palms, as the map grows its own plants round a Wonder, and a bolt loaded on a building's defences) and how far it's
+    turned about up (`turn`: the Lighthouse, its long quay laid across its site).
+
+  The converter puts an actor's props together as 0 A.D. does: a variant's props replace those on the points it names,
+  and a point can hold any number of them. So the horsemen's, the chariot's and the trader's horses have their manes,
+  the trader's its blanket, the trireme its sails, and the teak its leaves.
 
   The set no longer draws `Warrior`, `Settlers`, `Knight`, `Explorer` or `Sail`. civ.one draws those with the models
   in [models-realistic-cc0](https://github.com/civ-clone/models-realistic-cc0), which fit Civilization's units better

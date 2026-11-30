@@ -3,8 +3,8 @@
 - The manifest is a set of models (schema 1, kind `models`, id `0ad-ancient`, with a name) under CC BY-SA 3.0, with the
   credit its licence asks for (`licence.attribution`), crediting Wildfire Games with a link, from the commit the
   roster names; at the roster's scale.
-- Each model in the roster is in the manifest, from the actor, in the pose and at the scale the roster says, and no
-  other is. Its file is the one the manifest's SHA-256 says, and records that it was built as the roster says: from that
+- Each model in the roster is in the manifest, from the actor, in the pose, without the props, turned and at the scale
+  the roster says, and no other is. Its file is the one the manifest's SHA-256 says, and records that it was built as the roster says: from that
   actor, pose, atlas size and commit, by tools/convert.py as it is now. (That's what the file says of itself: CI hasn't
   0 A.D.'s art to build it again.)
 - Each file is a glTF 2 binary whose JSON and binary chunks are whole, and all of it, reading nothing from outside
@@ -20,7 +20,10 @@
   - its extent is as its points reach, rounded, and as the manifest says.
 - Each model's name is one civ.one can serve it by: small letters, digits and hyphens.
 - Each unit type is drawn by one model, the one the roster says, as is each plant (by the 3D map's kind, or a kind on a
-  terrain of its own), and no file in models/ is left over.
+  terrain of its own) and each Wonder (by the engine's name for it), and no file in models/ is left over.
+- A Wonder's model is no more than the map draws of one: WONDER_TRIANGLES triangles, WONDER_BYTES bytes and atlases
+  WONDER_ATLAS wide. It's cut at the ground (`--ground`), so it stands on its origin with nothing below it, as one at
+  sea (the Colossus, Magellan's and Darwin's) does at the waterline.
 """
 import hashlib
 import json
@@ -32,6 +35,18 @@ import sys
 import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# What civ.one's 3D map can draw of a Wonder: its triangles, its file's bytes and its atlases' widest side.
+WONDER_TRIANGLES = 12_000
+WONDER_BYTES = 2_000_000
+WONDER_ATLAS = 1024
+# The Wonders the 3D map lays on their sites, by the engine's names for them (the Great Wall it draws along a city's edge).
+WONDERS = {
+    'Pyramids', 'HangingGardens', 'Colossus', 'Lighthouse', 'GreatLibrary', 'Oracle', 'SunTzusWarAcademy',
+    'KingRichardsCrusade', 'MarcoPolosEmbassy', 'MichelangelosChapel', 'CopernicusObservatory', 'MagellansExpedition',
+    'ShakespearesTheatre', 'LeonardosWorkshop', 'JsBachsCathedral', 'IsaacNewtonsCollege', 'AdamSmithsTradingCompany',
+    'DarwinsVoyage', 'StatueOfLiberty', 'EiffelTower', 'WomensSuffrage', 'HooverDam', 'ManhattanProject',
+    'UnitedNations', 'ApolloProgram', 'SetiProgram', 'CureForCancer',
+}
 problems = []
 
 
@@ -124,6 +139,7 @@ def check_glb(name, path, model):
     primitives = [p for mesh in gltf.get('meshes', []) for p in mesh.get('primitives', [])]
     if not primitives:
         raise Bad(f'{name}: nothing to draw')
+    measured = {'triangles': 0, 'widest': 0}
     for image in gltf.get('images', []):
         view = in_range(name, 'image buffer view', image.get('bufferView'), views)
         png = binary[view.get('byteOffset', 0) : view.get('byteOffset', 0) + view['byteLength']]
@@ -143,6 +159,7 @@ def check_glb(name, path, model):
         if header is None or header[2:] != (8, 6, 0, 0, 0):
             raise Bad(f'{name}: an image is not 8-bit RGBA, not interlaced')
         width, height = header[:2]
+        measured['widest'] = max(measured['widest'], width, height)
         if width & (width - 1) or height & (height - 1):
             raise Bad(f'{name}: an image\'s sides are not powers of two')
         try:
@@ -192,6 +209,7 @@ def check_glb(name, path, model):
             raise Bad(f'{name}: its indices are not whole triangles of its points')
         if any(len({indices[i], indices[i + 1], indices[i + 2]}) < 3 for i in range(0, len(indices), 3)):
             raise Bad(f'{name}: a triangle has a corner twice')
+        measured['triangles'] += len(indices) // 3
 
     extent = scene.get('extras', {}).get('extent')
     reached = {
@@ -203,7 +221,8 @@ def check_glb(name, path, model):
         problem(f'{name}: its extent {extent} is not as its points reach, {reached}')
     if extent != model.get('extent'):
         problem(f'{name}: extent {model.get("extent")} in the manifest, {extent} in the file')
-    return gltf
+    measured['lowest'] = reach[0][1]
+    return gltf, measured
 
 
 roster = json.load(open(os.path.join(ROOT, 'roster.json')))
@@ -243,8 +262,12 @@ for name, entry in roster['models'].items():
         problem(f'{name}: in roster.json, not in manifest.json')
         continue
     pose = entry.get('pose', ['Idle', 0])
-    if model.get('from') != {'actor': entry['actor'], 'pose': pose}:
-        problem(f'{name}: manifest says it is from {model.get("from")}, roster says {entry["actor"]} in {pose}')
+    drop = sorted(entry.get('drop', []))
+    turn = entry.get('turn', 0)
+    if model.get('from') != {'actor': entry['actor'], 'pose': pose, **({'drop': drop} if drop else {}),
+                             **({'turn': turn} if turn else {})}:
+        problem(f'{name}: manifest says it is from {model.get("from")}, roster says {entry["actor"]} in {pose}'
+                + (f' without {drop}' if drop else '') + (f' turned {turn}' if turn else ''))
     if model.get('scale') != entry.get('scale'):
         problem(f'{name}: scale {model.get("scale")} in the manifest, {entry.get("scale")} in the roster')
     if model.get('file') != f'models/{name}.glb':
@@ -257,19 +280,34 @@ for name, entry in roster['models'].items():
     if hashlib.sha256(open(path, 'rb').read()).hexdigest() != model.get('sha256'):
         problem(f'{name}: {model["file"]} is not the file the manifest says')
     try:
-        gltf = check_glb(name, path, model)
+        gltf, measured = check_glb(name, path, model)
     except (Bad, KeyError, TypeError, ValueError, struct.error) as error:
         problem(str(error) if isinstance(error, Bad) else f'{name}: {model["file"]} can\'t be read: {error!r}')
         continue
     built = gltf['scenes'][gltf.get('scene', 0)].get('extras', {})
-    if [built.get(key) for key in ('actor', 'pose', 'atlas', 'source', 'converter')] != [
+    if [built.get(key) for key in ('actor', 'pose', 'atlas', 'source', 'converter')] + [
+        built.get('drop', []), built.get('turn', 0), built.get('ground', False)
+    ] != [
         entry['actor'],
         pose,
         entry.get('atlas', roster['atlas']),
         source['commit'],
         converter,
+        drop,
+        turn,
+        bool(entry.get('wonders')),
     ]:
         problem(f'{name}: {model["file"]} was built otherwise than roster.json says, or by another converter')
+    # A Wonder, as civ.one's 3D map draws one in each city that has it: no more than it can draw of one.
+    if entry.get('wonders'):
+        if measured['triangles'] > WONDER_TRIANGLES:
+            problem(f'{name}: {measured["triangles"]} triangles, more than a Wonder\'s {WONDER_TRIANGLES}')
+        if os.path.getsize(path) > WONDER_BYTES:
+            problem(f'{name}: {os.path.getsize(path):,} bytes, more than a Wonder\'s {WONDER_BYTES:,}')
+        if measured['widest'] > WONDER_ATLAS:
+            problem(f'{name}: an atlas {measured["widest"]} wide, more than a Wonder\'s {WONDER_ATLAS}')
+        if measured['lowest'] < -0.001:
+            problem(f'{name}: a Wonder stands on its origin (at sea, at the waterline), with nothing below it')
 
 for name in models:
     if name not in roster['models']:
@@ -280,9 +318,10 @@ for name in models:
 
 drawn_by = {}
 grown_by = {}
+raised_by = {}
 for name, entry in roster['models'].items():
-    if not entry.get('units') and not entry.get('plants'):
-        problem(f'{name}: draws no unit and no plant in roster.json')
+    if not entry.get('units') and not entry.get('plants') and not entry.get('wonders'):
+        problem(f'{name}: draws no unit, plant or Wonder in roster.json')
     for unit in entry.get('units', []):
         if unit in drawn_by:
             problem(f'unit {unit}: drawn by both {drawn_by[unit]} and {name} in roster.json')
@@ -293,6 +332,12 @@ for name, entry in roster['models'].items():
         if plant in grown_by:
             problem(f'plant {plant}: drawn by both {grown_by[plant]} and {name} in roster.json')
         grown_by.setdefault(plant, name)
+    for wonder in entry.get('wonders', []):
+        if wonder not in WONDERS:
+            problem(f'Wonder {wonder}: not one of the engine\'s Wonders the 3D map draws')
+        if wonder in raised_by:
+            problem(f'Wonder {wonder}: drawn by both {raised_by[wonder]} and {name} in roster.json')
+        raised_by.setdefault(wonder, name)
 
 units = manifest.get('names', {}).get('unit', {})
 if units != drawn_by:
@@ -301,6 +346,10 @@ if units != drawn_by:
 plants = manifest.get('names', {}).get('plant', {})
 if plants != grown_by:
     problem(f'manifest draws plants {plants}, roster says {grown_by}')
+
+wonders = manifest.get('names', {}).get('wonder', {})
+if wonders != raised_by or ('wonder' in manifest.get('names', {}) and not raised_by):
+    problem(f'manifest draws Wonders {wonders}, roster says {raised_by}')
 
 folder = os.path.join(ROOT, 'models')
 files = {os.path.join('models', f) for f in os.listdir(folder)} if os.path.isdir(folder) else set()
@@ -311,4 +360,4 @@ if problems:
     print('\n'.join(problems))
     sys.exit(1)
 
-print(f'ok: {len(models)} models, {len(units)} unit types, {len(plants)} plants')
+print(f'ok: {len(models)} models, {len(units)} unit types, {len(plants)} plants, {len(wonders)} Wonders')
