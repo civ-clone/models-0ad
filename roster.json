@@ -184,6 +184,57 @@
         0
       ],
       "atlas": 256
+    },
+    "colossus": {
+      "actor": "structures/wonders/colossus_of_rhodes_covered.xml",
+      "wonders": [
+        "Colossus"
+      ],
+      "pose": [
+        "none",
+        0
+      ],
+      "atlas": 256
+    },
+    "lighthouse": {
+      "actor": "structures/ptolemies/lighthouse.xml",
+      "wonders": [
+        "Lighthouse"
+      ],
+      "pose": [
+        "none",
+        0
+      ],
+      "atlas": 512,
+      "turn": 90
+    },
+    "library": {
+      "actor": "structures/ptolemies/library.xml",
+      "wonders": [
+        "GreatLibrary"
+      ],
+      "pose": [
+        "none",
+        0
+      ],
+      "atlas": 256,
+      "drop": [
+        "flora/trees/palm_date_new.xml",
+        "flora/trees/palm_date_new_2.xml",
+        "flora/trees/palm_date_new_3.xml",
+        "flora/trees/palm_date_new_4.xml"
+      ]
+    },
+    "academy": {
+      "actor": "structures/han/academy.xml",
+      "wonders": [
+        "SunTzusWarAcademy"
+      ],
+      "pose": [
+        "none",
+        0
+      ],
+      "atlas": 512
     }
   }
 }
