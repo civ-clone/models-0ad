@@ -104,10 +104,11 @@ atlases differently, though their pixels are the same.
 - **Decimation** (`--decimate ACTOR=RATIO`, only where the roster says): the actor's own meshes are cut down, after
   the ground cut. A solid part is collapsed by Blender to about RATIO of its triangles, unwrapped afresh and its
   texture baked from the original onto a texture of its own, 496 px square or as the roster says (`bake`: 720 for the
-  Oracle): its colour averaged over 16 samples a texel, its owner's-colour mask taken at one, so its lines stay
-  sharp. Texels the bake misses (slivers) are read from the original at the nearest point, and the gaps between are
-  filled from their neighbours. A see-through part's small pieces (cards, tufts) are thinned to RATIO, each kept or
-  left whole and grown (by up to twice) to cover about as much, its bigger pieces (trunks) all kept.
+  Oracle): its colour and owner's-colour mask averaged over 16 samples a texel, the mask then steepened round its
+  middle, so its lines stay sharp. Texels the bake misses (slivers) are read from the original at the nearest point,
+  and the gaps between are filled from their neighbours. A see-through part's small pieces (cards, tufts) are thinned to RATIO, each kept or
+  left whole and grown by 1/√RATIO, at most twice (so a part thinned below a quarter covers less than it did), its
+  bigger pieces (trunks) all kept.
 
 ## Licence
 

@@ -271,7 +271,9 @@ for name, entry in roster['models'].items():
                              **({'decimate': decimate, 'bake': bake} if decimate else {})}:
         problem(f'{name}: manifest says it is from {model.get("from")}, roster says {entry["actor"]} in {pose}'
                 + (f' without {drop}' if drop else '') + (f' turned {turn}' if turn else '')
-                + (f' decimated {decimate}' if decimate else ''))
+                + (f' decimated {decimate}, baked at {bake}' if decimate else ''))
+    if 'bake' in entry and not decimate:
+        problem(f'{name}: a bake size in roster.json, but nothing decimated to bake')
     if model.get('scale') != entry.get('scale'):
         problem(f'{name}: scale {model.get("scale")} in the manifest, {entry.get("scale")} in the roster')
     if model.get('file') != f'models/{name}.glb':
