@@ -264,10 +264,16 @@ for name, entry in roster['models'].items():
     pose = entry.get('pose', ['Idle', 0])
     drop = sorted(entry.get('drop', []))
     turn = entry.get('turn', 0)
+    decimate = {actor: float(ratio) for actor, ratio in sorted(entry.get('decimate', {}).items())}
+    bake = entry.get('bake', 496) if decimate else None
     if model.get('from') != {'actor': entry['actor'], 'pose': pose, **({'drop': drop} if drop else {}),
-                             **({'turn': turn} if turn else {})}:
+                             **({'turn': turn} if turn else {}),
+                             **({'decimate': decimate, 'bake': bake} if decimate else {})}:
         problem(f'{name}: manifest says it is from {model.get("from")}, roster says {entry["actor"]} in {pose}'
-                + (f' without {drop}' if drop else '') + (f' turned {turn}' if turn else ''))
+                + (f' without {drop}' if drop else '') + (f' turned {turn}' if turn else '')
+                + (f' decimated {decimate}, baked at {bake}' if decimate else ''))
+    if 'bake' in entry and not decimate:
+        problem(f'{name}: a bake size in roster.json, but nothing decimated to bake')
     if model.get('scale') != entry.get('scale'):
         problem(f'{name}: scale {model.get("scale")} in the manifest, {entry.get("scale")} in the roster')
     if model.get('file') != f'models/{name}.glb':
@@ -286,7 +292,8 @@ for name, entry in roster['models'].items():
         continue
     built = gltf['scenes'][gltf.get('scene', 0)].get('extras', {})
     if [built.get(key) for key in ('actor', 'pose', 'atlas', 'source', 'converter')] + [
-        built.get('drop', []), built.get('turn', 0), built.get('ground', False)
+        built.get('drop', []), built.get('turn', 0), built.get('ground', False), built.get('decimate', {}),
+        built.get('blender'), built.get('bake'),
     ] != [
         entry['actor'],
         pose,
@@ -296,6 +303,9 @@ for name, entry in roster['models'].items():
         drop,
         turn,
         bool(entry.get('wonders')),
+        decimate,
+        roster.get('blender') if decimate else None,
+        bake,
     ]:
         problem(f'{name}: {model["file"]} was built otherwise than roster.json says, or by another converter')
     # A Wonder, as civ.one's 3D map draws one in each city that has it: no more than it can draw of one.

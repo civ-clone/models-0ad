@@ -8,8 +8,9 @@ Units, trees and Wonders for [civ.one](https://civ.one)'s 3D map, converted from
 Roman era. So this set covers the early units, and the 3D map draws the rest with its own figures, or with other
 sets. Its trees are as finely made, and few-sided enough to stand by the thousand in a forest: a pine and a fir; a
 large oak, a holm oak and a beech, drawn as the map's birch; a teak, a tropical tree, a date palm and a banana; and a
-dead tree. And it draws four of the ancient Wonders from 0 A.D.'s own: the Colossus of Rhodes, the Pharos (the
-Lighthouse), the Ptolemies' library (the Great Library) and the Han imperial academy (Sun Tzu's War Academy).
+dead tree. And it draws six of the ancient Wonders from 0 A.D.'s own: the Colossus of Rhodes, the Pharos (the
+Lighthouse), the Ptolemies' library (the Great Library), the Han imperial academy (Sun Tzu's War Academy), the
+Achaemenids' Hanging Gardens of Babylon and the Seleucids' temple of Apollo (the Oracle).
 
 ## What's here
 
@@ -43,9 +44,15 @@ Lighthouse), the Ptolemies' library (the Great Library) and the Han imperial aca
   - the unit types it draws, each by one model, and the plants, each by one model;
   - a scale where it isn't the set's own, a pose where it isn't the first frame of its idle animation, and the
     largest a texture may be in its atlas (`atlas`) where it isn't the roster's;
-  - the Wonders it draws (`wonders`), the props left off (`drop`: the library's date palms, as the map grows its own
-    plants round a Wonder) and how far it's turned about up (`turn`: the Lighthouse, its long quay laid across its
-    site).
+  - the Wonders it draws (`wonders`), the props left off (`drop`: the library's date palms and the temple of Apollo's
+    cypresses and grass, as the map grows its own plants round a Wonder; to fit the map's 12,000 triangles, the
+    temple's cult statue and reliefs, and a log in the Hanging Gardens), how far it's turned about up (`turn`: the
+    Lighthouse and the temple, their long sides laid across their sites), and the actors whose own meshes are cut
+    down to a share, also to fit (`decimate`): a solid part's triangles by Blender's collapse, its texture baked
+    afresh onto it, as 0 A.D.'s tiled textures can't be kept on a simplified mesh (the Gardens' terraces and the
+    temple), and a see-through part's small pieces (cards of leaves, tufts of grass) thinned, each kept or left whole,
+    its bigger ones (trunks) all kept (the Gardens' plants). Decimating needs Blender, the one the roster names
+    (`blender`), as another may cut differently.
 
   The converter puts an actor's props together as 0 A.D. does: a variant's props replace those on the points it names,
   and a point can hold any number of them. So the horsemen's, the chariot's and the trader's horses have their manes,
@@ -74,10 +81,13 @@ python3 -I tools/build.py <0ad>/binaries/data/mods/public/art
 python3 -I tools/check.py
 ```
 
-The tools need only Python 3, with nothing to install. They read 0 A.D.'s files as data (XML, COLLADA, PNG, DDS) and
-run nothing from them. Each model records the 0 A.D. commit it's from and the converter that built it, so a change to
-either means building them all again. The same build makes the same files with the same zlib; another zlib may
-compress the atlases differently, though their pixels are the same.
+The tools need only Python 3, with nothing to install, but for the models the roster decimates (the Hanging Gardens
+and the Oracle), which also need Blender: the one the roster names (`blender`, 4.5.3), as another may cut and bake
+them differently (`build.py --blender` says where it is). They read 0 A.D.'s files as data (XML, COLLADA, PNG, DDS)
+and run nothing from them; Blender is given only OBJ and PNG files the converter writes. Each model records the 0 A.D.
+commit it's from and the converter that built it, so a change to either means building them all again. The same build
+makes the same files with the same zlib (and, for a decimated model, the same Blender); another zlib may compress the
+atlases differently, though their pixels are the same.
 
 `convert.py` builds one model from one actor:
 - **Variants:** it takes the first variant of each of the actor's groups.
@@ -90,6 +100,14 @@ compress the atlases differently, though their pixels are the same.
   edge: the beech's, the large oak's and the tropical tree's leaves reach past theirs, so less of their textures show on
   them than in 0 A.D. (#8). Each part has 8 px of its own edges round it, and the rest of the atlas is the parts' mean
   colour, so the smaller copies a far-off map is drawn with don't darken their edges.
+- **Ground:** a Wonder is cut at its origin (`--ground`), where 0 A.D. sinks its foundations into its terrain.
+- **Decimation** (`--decimate ACTOR=RATIO`, only where the roster says): the actor's own meshes are cut down, after
+  the ground cut. A solid part is collapsed by Blender to about RATIO of its triangles, unwrapped afresh and its
+  texture baked from the original onto a texture of its own, 496 px square or as the roster says (`bake`: 640 for the
+  Oracle): its colour and owner's-colour mask averaged over 64 samples a texel. Texels the bake misses (slivers) are read from the original at the nearest point,
+  and the gaps between are filled from their neighbours. A see-through part's small pieces (cards, tufts) are thinned
+  to RATIO, each kept or left whole and grown by 1/√RATIO, at most twice (so a part thinned below a quarter covers
+  less than it did), its bigger pieces (trunks) all kept.
 
 ## Licence
 

@@ -13,6 +13,10 @@ points (nested), drawn from one texture atlas (and a second for what's see-throu
   an `objectcolor*` part's colour (the actor's <color>, hair) baked in by its own mask. The glTF material carries
   extras.playerColour.
 - See-through parts (`basic_trans*`: tails, manes) go in a second atlas, cut out where their alpha is under a half.
+- --decimate ACTOR=RATIO cuts that actor's own meshes, material by material, to about RATIO: a solid part's triangles
+  by Blender's collapse (--blender), its texture baked afresh onto it (--bake square, kept at that size in the
+  atlas), and a see-through part's pieces (cards of leaves, grass) thinned, each kept or left whole. Blender works on
+  OBJ files in a temporary directory.
 
 It fails, writing nothing, where a file the actor names is missing, can't be read, or is still a Git LFS pointer, and
 where it would draw nothing.
@@ -39,6 +43,12 @@ parser.add_argument('--ground', action='store_true',
                     help='cut it at the ground: what 0 A.D. sinks below its origin left out')
 parser.add_argument('--turn', type=float, default=0, help='degrees to turn it about up, counter-clockwise from above')
 parser.add_argument('--drop', action='append', default=[], help='a prop actor to leave off, with its own props (repeatable)')
+parser.add_argument('--decimate', action='append', default=[], metavar='ACTOR=RATIO',
+                    help="an actor's own meshes cut to this share of their triangles, by Blender (repeatable)")
+parser.add_argument('--bake', type=int, default=496,
+                    help="the side of a decimated solid part's baked texture (496: two fit, padded, across 1,024)")
+parser.add_argument('--blender', default='/Applications/Blender.app/Contents/MacOS/Blender',
+                    help='Blender, for --decimate (4.5 was used)')
 OPTIONS = parser.parse_args()
 ART = OPTIONS.art
 ACTOR = OPTIONS.actor
@@ -87,6 +97,33 @@ def under_art(*parts):
 REPORT = OPTIONS.report
 DROP = set(OPTIONS.drop)
 DROPPED = set()
+DECIMATE = {}
+for spec in OPTIONS.decimate:
+    rel, _, ratio = spec.rpartition('=')
+    try:
+        DECIMATE[rel] = float(ratio)
+    except ValueError:
+        sys.exit(f'--decimate {spec}: not ACTOR=RATIO')
+    if not rel or not 0 < DECIMATE[rel] < 1:
+        sys.exit(f'--decimate {spec}: the ratio must be between 0 and 1')
+DECIMATED = set()
+
+
+def blender_version():
+    """The Blender that decimates, as it names itself (its first line of --version): recorded, as another may cut
+    differently."""
+    import subprocess
+    try:
+        run = subprocess.run([OPTIONS.blender, '--version'], capture_output=True, text=True)
+    except OSError as error:
+        sys.exit(f'--blender {OPTIONS.blender}: can\'t run it: {error}')
+    lines = run.stdout.strip().splitlines()
+    if run.returncode != 0 or not lines or not lines[0].startswith('Blender '):
+        sys.exit(f'--blender {OPTIONS.blender}: not Blender')
+    return lines[0]
+
+
+BLENDER = blender_version() if DECIMATE else None
 
 # ---- matrices: row-major 4x4 lists, column vectors (M x v), as COLLADA writes them.
 
@@ -563,6 +600,339 @@ def halve(width, height, rgba, weighted=False):
 # ---- building
 
 
+# A solid part decimated: Blender collapses a copy of its triangles (from an OBJ, positions welded so edges can
+#  collapse), unwraps it afresh, and bakes the original's texture onto it: its colour, then its alpha (the owner's
+#  colour's mask), each as emission so they pass through as they are. Its normals are Blender's, smoothed within 40
+#  degrees once it's cut. 0 A.D. maps its buildings' textures as tiles, which no simplification of the mesh can keep.
+BAKE_SCRIPT = """
+import bpy, math, sys
+import numpy as np
+src, tex, out, raw, ratio, size, reach = sys.argv[sys.argv.index('--') + 1:]
+size, reach = int(size), float(reach)
+bpy.ops.wm.obj_import(filepath=src, forward_axis='Y', up_axis='Z', validate_meshes=True)
+hi = bpy.context.selected_objects[0]
+image = bpy.data.images.load(tex)
+image.colorspace_settings.name = 'Non-Color'
+image.alpha_mode = 'CHANNEL_PACKED'
+source = bpy.data.materials.new('source')
+source.use_nodes = True
+nodes, links = source.node_tree.nodes, source.node_tree.links
+nodes.clear()
+texture = nodes.new('ShaderNodeTexImage')
+texture.image = image
+emit = nodes.new('ShaderNodeEmission')
+links.new(emit.outputs[0], nodes.new('ShaderNodeOutputMaterial').inputs[0])
+hi.data.materials.clear()
+hi.data.materials.append(source)
+lo = hi.copy()
+lo.data = hi.data.copy()
+bpy.context.collection.objects.link(lo)
+bpy.ops.object.select_all(action='DESELECT')
+lo.select_set(True)
+bpy.context.view_layer.objects.active = lo
+cut = lo.modifiers.new('cut', 'DECIMATE')
+cut.decimate_type = 'COLLAPSE'
+cut.ratio = float(ratio)
+cut.use_collapse_triangulate = True
+bpy.ops.object.modifier_apply(modifier='cut')
+bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
+bpy.ops.object.mode_set(mode='EDIT')
+bpy.ops.mesh.select_all(action='SELECT')
+# Islands close together (0.4% of the texture apart): a cut mesh has thousands, and a wider margin would leave them
+#  a sliver of it each. The gaps are filled from their neighbours, so a far, smaller copy doesn't bleed in another's.
+bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.004)
+bpy.ops.object.mode_set(mode='OBJECT')
+target = bpy.data.materials.new('target')
+target.use_nodes = True
+baked = target.node_tree.nodes.new('ShaderNodeTexImage')
+target.node_tree.nodes.active = baked
+lo.data.materials.clear()
+lo.data.materials.append(target)
+scene = bpy.context.scene
+scene.render.engine = 'CYCLES'
+scene.cycles.device = 'CPU'
+scene.render.bake.use_selected_to_active = True
+scene.render.bake.cage_extrusion = reach
+scene.render.bake.max_ray_distance = reach * 2
+scene.render.bake.margin = 8
+# The bake writes only what it reaches; the rest stays clear, to be told apart and filled.
+scene.render.bake.use_clear = False
+hi.select_set(True)
+lo.select_set(True)
+bpy.context.view_layer.objects.active = lo
+passes = []
+# Each is averaged over 64 samples a texel, so a tiled roof doesn't alias into a grid, nor a thin trim into a block
+#  of owner's colour.
+scene.cycles.samples = 64
+for socket in ('Color', 'Alpha'):
+    for link in list(links):
+        if link.to_node == emit:
+            links.remove(link)
+    links.new(texture.outputs[socket], emit.inputs['Color'])
+    result = bpy.data.images.new(socket, size, size, alpha=True)
+    result.colorspace_settings.name = 'Non-Color'
+    result.generated_color = (0, 0, 0, 0)
+    baked.image = result
+    bpy.ops.object.bake(type='EMIT')
+    passes.append(np.array(result.pixels[:], dtype=np.float32).reshape(size, size, 4))
+# What the bake didn't reach (between islands, or in one smaller than a texel) is still clear: filled from its baked
+#  neighbours, ring by ring, so neither a gap's black nor its clear alpha (full owner's colour) shows, near or far.
+rgba = np.concatenate([passes[0][:, :, :3], passes[1][:, :, :1]], axis=2)
+done = passes[0][:, :, 3] > 0.5
+if done.all() or not done.any():
+    raise SystemExit(f'Error: the bake reached {done.mean():.0%} of its texture, so its gaps cannot be told apart')
+# The bake leaves out a texel whose middle no triangle covers: slivers a texel or less wide (a terrace's rim). Each
+#  such texel within a texel of a triangle is taken from the original directly: its place on the cut surface, the
+#  nearest point to it on the original, and the original's texture there.
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+source_px = np.array(image.pixels[:], dtype=np.float32).reshape(image.size[1], image.size[0], 4)
+hi_mesh = hi.data
+hi_uv = hi_mesh.uv_layers.active.data
+tree = BVHTree.FromPolygons([tuple(v.co) for v in hi_mesh.vertices], [tuple(p.vertices) for p in hi_mesh.polygons])
+lo_mesh = lo.data
+lo_uv = lo_mesh.uv_layers.active.data
+lo_mesh.calc_loop_triangles()
+def nearest_colour(point):
+    location, _, index, _ = tree.find_nearest(Vector(point))
+    if location is None:
+        return None
+    poly = hi_mesh.polygons[index]
+    corners = [hi_mesh.vertices[v].co for v in poly.vertices[:3]]
+    uvs = [hi_uv[i].uv for i in poly.loop_indices[:3]]
+    a, b, c = corners
+    v0, v1, v2 = b - a, c - a, location - a
+    d00, d01, d11, d20, d21 = v0.dot(v0), v0.dot(v1), v1.dot(v1), v2.dot(v0), v2.dot(v1)
+    det = d00 * d11 - d01 * d01
+    if abs(det) < 1e-12:
+        u, v = 0.0, 0.0
+    else:
+        u, v = (d11 * d20 - d01 * d21) / det, (d00 * d21 - d01 * d20) / det
+    uv = uvs[0] * (1 - u - v) + uvs[1] * u + uvs[2] * v
+    h, w = source_px.shape[:2]
+    return source_px[int((uv.y % 1) * h) % h, int((uv.x % 1) * w) % w]
+for tri in lo_mesh.loop_triangles:
+    t = np.array([tuple(lo_uv[i].uv) for i in tri.loops]) * size
+    p = np.array([tuple(lo_mesh.vertices[v].co) for v in tri.vertices])
+    lo_x, lo_y = np.floor(t.min(0) - 1).astype(int)
+    hi_x, hi_y = np.ceil(t.max(0) + 1).astype(int)
+    for y in range(max(0, lo_y), min(size, hi_y + 1)):
+        for x in range(max(0, lo_x), min(size, hi_x + 1)):
+            if done[y, x]:
+                continue
+            q = np.array([x + 0.5, y + 0.5])
+            # The closest point to the texel's middle within the triangle, by its corners' weights.
+            e0, e1, d = t[1] - t[0], t[2] - t[0], q - t[0]
+            det = e0[0] * e1[1] - e0[1] * e1[0]
+            if abs(det) < 1e-12:
+                continue
+            u = (d[0] * e1[1] - d[1] * e1[0]) / det
+            v = (e0[0] * d[1] - e0[1] * d[0]) / det
+            if u < 0 or v < 0 or u + v > 1:
+                # Outside it: the nearest point on its nearest edge, if that's within a texel.
+                best = None
+                for (s0, w0), (s1, w1) in (((0, (0, 0)), (1, (1, 0))), ((1, (1, 0)), (2, (0, 1))),
+                                           ((2, (0, 1)), (0, (0, 0)))):
+                    edge = t[s1] - t[s0]
+                    k = min(max(np.dot(q - t[s0], edge) / max(np.dot(edge, edge), 1e-12), 0.0), 1.0)
+                    gap = np.hypot(*(t[s0] + edge * k - q))
+                    if best is None or gap < best[0]:
+                        best = (gap, w0[0] + (w1[0] - w0[0]) * k, w0[1] + (w1[1] - w0[1]) * k)
+                if best[0] > 1.0:
+                    continue
+                u, v = best[1], best[2]
+            colour = nearest_colour(p[0] + (p[1] - p[0]) * u + (p[2] - p[0]) * v)
+            if colour is None:
+                continue
+            rgba[y, x] = colour
+            done[y, x] = True
+while not done.all():
+    total = np.zeros_like(rgba)
+    count = np.zeros(done.shape, dtype=np.float32)
+    for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)):
+        moved = np.roll(np.roll(done, dy, 0), dx, 1)
+        total += np.roll(np.roll(rgba, dy, 0), dx, 1) * moved[:, :, None]
+        count += moved
+    grow = ~done & (count > 0)
+    rgba[grow] = total[grow] / count[grow][:, None]
+    done = done | grow
+rgba = rgba[::-1]
+with open(raw, 'wb') as f:
+    f.write(np.clip(np.rint(rgba * 255), 0, 255).astype(np.uint8).tobytes())
+bpy.data.objects.remove(hi)
+lo.select_set(True)
+bpy.ops.wm.obj_export(filepath=out, export_selected_objects=True, forward_axis='Y', up_axis='Z', export_uv=True,
+                      export_normals=True, export_materials=False, export_triangulated_mesh=True)
+"""
+# The side of a decimated part's baked texture (--bake), and how far from its cut surface the bake looks for the
+#  original's.
+BAKE_SIZE = OPTIONS.bake
+if '--bake' in sys.argv[1:] and not DECIMATE:
+    sys.exit('--bake: nothing to bake without --decimate')
+if not 16 <= BAKE_SIZE <= 1008:
+    sys.exit(f'--bake {BAKE_SIZE}: from 16 to 1,008 (a side of the atlas, 1,024, less its padding)')
+BAKE_REACH = 0.6
+
+
+def write_obj(path, corners):
+    """Corners as an OBJ: positions welded, each corner its own texture coordinate."""
+    index = {}
+    with open(path, 'w') as f:
+        for p, _, _ in corners:
+            key = tuple(round(c, 5) for c in p)
+            if key not in index:
+                index[key] = len(index) + 1
+                f.write('v %.6f %.6f %.6f\n' % p)
+        for _, _, t in corners:
+            f.write('vt %.6f %.6f\n' % t)
+        for i in range(0, len(corners), 3):
+            f.write('f ' + ' '.join(f'{index[tuple(round(c, 5) for c in corners[i + j][0])]}/{i + j + 1}'
+                                    for j in range(3)) + '\n')
+
+
+def read_obj(path, what):
+    """An OBJ's triangles as corners (position, normal, uv); a corner with no normal takes its triangle's."""
+    v, vt, vn, corners = [], [], [], []
+    for line in open(path):
+        word, *rest = line.split() or ['']
+        if word == 'v':
+            v.append(tuple(float(x) for x in rest[:3]))
+        elif word == 'vt':
+            vt.append(tuple(float(x) for x in rest[:2]))
+        elif word == 'vn':
+            vn.append(tuple(float(x) for x in rest[:3]))
+        elif word == 'f':
+            if len(rest) != 3:
+                fail(f'decimating {what}: Blender wrote a face of {len(rest)} corners')
+            for corner in rest:
+                vi, ti, ni = corner.split('/')
+                corners.append((v[int(vi) - 1], vn[int(ni) - 1] if ni else (0.0, 0.0, 0.0), vt[int(ti) - 1]))
+    for i in range(0, len(corners), 3):
+        (a, _, _), (b, _, _), (c, _, _) = corners[i:i + 3]
+        u, w = [b[k] - a[k] for k in range(3)], [c[k] - a[k] for k in range(3)]
+        face = (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0])
+        for j in range(i, i + 3):
+            p, n, t = corners[j]
+            if sum(x * x for x in n) < 1e-12:
+                corners[j] = (p, face, t)
+    return corners
+
+
+def cut_at_ground(corners):
+    """As a building stands on the map's ground, not on the foundations 0 A.D. sinks into its terrain (or, at sea, into
+    the water), it's cut at its origin (--ground): a triangle wholly below it is left out, and one partly below is cut
+    where it meets it, its new corners' places, normals and texture taken along the edges they're on."""
+    def meet(a, b):
+        (pa, na, ta), (pb, nb, tb) = a, b
+        s = pa[2] / (pa[2] - pb[2])
+        p = tuple(x + (y - x) * s for x, y in zip(pa, pb))
+        return (p[0], p[1], 0.0), tuple(x + (y - x) * s for x, y in zip(na, nb)), tuple(x + (y - x) * s for x, y in zip(ta, tb))
+
+    kept = []
+    for i in range(0, len(corners), 3):
+        tri = corners[i:i + 3]
+        if min(p[2] for p, _, _ in tri) >= 0:
+            kept += tri
+            continue
+        # Its outline above the ground, in the same turn, then laid as a fan.
+        outline = []
+        for j, a in enumerate(tri):
+            b = tri[(j + 1) % 3]
+            if a[0][2] >= 0:
+                outline.append(a)
+            if (a[0][2] >= 0) != (b[0][2] >= 0):
+                outline.append(meet(a, b))
+        for j in range(1, len(outline) - 1):
+            fan = [outline[0], outline[j], outline[j + 1]]
+            if len({c[0] for c in fan}) == 3:
+                kept += fan
+    return kept
+
+
+def rebake(corners, ratio, material, what):
+    """A solid part cut by Blender to about `ratio` of its triangles, and its texture baked onto it: its corners, and
+    the baked texture (width, height, RGBA)."""
+    import subprocess
+    import tempfile
+    width, height, rgba = image_rgba(material['texture'])
+    with tempfile.TemporaryDirectory() as work:
+        src, tex, out, raw = (os.path.join(work, name) for name in ('in.obj', 'in.png', 'out.obj', 'out.rgba'))
+        write_obj(src, corners)
+        with open(tex, 'wb') as f:
+            f.write(png(width, height, rgba))
+        try:
+            run = subprocess.run([OPTIONS.blender, '-b', '--factory-startup', '--python-exit-code', '1',
+                                  '--python-expr', BAKE_SCRIPT, '--', src, tex, out, raw, repr(ratio), str(BAKE_SIZE),
+                                  repr(BAKE_REACH)], capture_output=True, text=True, timeout=1800)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            fail(f'decimating {what}: can\'t run Blender ({OPTIONS.blender}): {error}')
+        if run.returncode != 0 or not os.path.isfile(out) or not os.path.isfile(raw):
+            fail(f'decimating {what}: Blender failed: {(run.stdout + run.stderr).strip().splitlines()[-3:]}')
+        cut = read_obj(out, what)
+        image = open(raw, 'rb').read()
+    if len(image) != BAKE_SIZE * BAKE_SIZE * 4:
+        fail(f'decimating {what}: Blender baked {len(image)} bytes')
+    if REPORT:
+        print(f'    decimated {what}: {len(corners) // 3} to {len(cut) // 3} triangles, its texture baked')
+    return cut, (BAKE_SIZE, BAKE_SIZE, image)
+
+
+# The most triangles a see-through piece may have and still be thinned: a card or a tuft. Bigger pieces (a tree's
+#  trunk, a log) are always kept, so nothing is left floating.
+THIN_MOST = 8
+# The most a kept small piece is grown, to make up for those thinned away.
+THIN_GROW = 2.0
+
+
+def thin(corners, ratio, what):
+    """A see-through part (cards of leaves, grass) thinned to about `ratio` of its small pieces (triangles joined by
+    their corners' places, of no more than THIN_MOST triangles), each kept or left whole, spread evenly through it:
+    taken in turn through 2 m cells, so each cell keeps its share. Bigger pieces are all kept, and so is at least one
+    piece of a part."""
+    parent = {}
+
+    def find(x):
+        while parent.setdefault(x, x) != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    tris = [corners[i:i + 3] for i in range(0, len(corners), 3)]
+    for tri in tris:
+        a, b, c = (tuple(round(x, 5) for x in p) for p, _, _ in tri)
+        parent[find(b)] = find(a)
+        parent[find(c)] = find(a)
+    pieces = {}
+    for tri in tris:
+        pieces.setdefault(find(tuple(round(x, 5) for x in tri[0][0])), []).append(tri)
+
+    def middle(piece):
+        points = [p for tri in piece for p, _, _ in tri]
+        return tuple(sum(p[k] for p in points) / len(points) for k in range(3))
+
+    small = sorted((piece for piece in pieces.values() if len(piece) <= THIN_MOST),
+                   key=lambda piece: (tuple(math.floor(c / 2) for c in middle(piece)),
+                                      tuple(round(c, 4) for c in middle(piece))))
+    chosen = [piece for piece in pieces.values() if len(piece) > THIN_MOST]
+    chosen += [piece for i, piece in enumerate(small)
+               if math.floor((i + 1) * ratio + 0.5) > math.floor(i * ratio + 0.5)]
+    if not chosen and small:
+        chosen = small[:1]
+    # Each small piece kept is grown about its middle, by up to twice, so the part covers about as much as it did.
+    grow = min(THIN_GROW, (1 / ratio) ** 0.5)
+    kept = []
+    for piece in chosen:
+        if len(piece) > THIN_MOST:
+            kept += [corner for tri in piece for corner in tri]
+            continue
+        m = middle(piece)
+        kept += [(tuple(m[k] + (p[k] - m[k]) * grow for k in range(3)), n, t) for tri in piece for p, n, t in tri]
+    if REPORT:
+        print(f'    thinned {what}: {len(pieces)} pieces to {len(chosen)}, '
+              f'{len(corners) // 3} to {len(kept) // 3} triangles')
+    return kept
+
+
 class Builder:
     def __init__(self):
         # How many actors have been placed, the unit's own and its props'.
@@ -606,6 +976,10 @@ def place(builder, rel, at, depth=0):
         elif depth == 0:
             fail(f'no {ANIM} animation: pose it with --anim none')
     if dae is not None:
+        # An actor to decimate gathers its own meshes apart, to be cut down together, material by material.
+        target = Builder() if rel in DECIMATE else builder
+        if rel in DECIMATE:
+            DECIMATED.add(rel)
         base = a['textures'].get('baseTex')
         material = {
             'texture': base,
@@ -672,12 +1046,26 @@ def place(builder, rel, at, depth=0):
                     m = skinning[j] if j >= 0 else bsm
                     world = mul(at, dae.axis)
                     out.append((point(world, posed_pos[vi]), vector(mul(world, m), n), t))
-                builder.add(key, material, out)
+                target.add(key, material, out)
             for ig in inst.findall(dae.q('instance_geometry')):
                 geom = dae.by_id[ig.get('url').lstrip('#')]
                 corners, positions = dae.geometry(geom)
                 nw = mul(at, mul(dae.axis, dae.world(inst, posed)))
-                builder.add(key, material, [(point(nw, positions[vi]), vector(nw, n), t) for vi, n, t in corners])
+                target.add(key, material, [(point(nw, positions[vi]), vector(nw, n), t) for vi, n, t in corners])
+        for key, corners in target.prims.items():
+            if target is builder:
+                break
+            material, what = target.materials[key], f'{rel} ({key[0]})'
+            # Cut at the ground first, so nothing's spent on what's then cut away.
+            if OPTIONS.ground:
+                corners = cut_at_ground(corners)
+            if material['transparent']:
+                builder.add(key, material, thin(corners, DECIMATE[rel], what))
+            else:
+                cut, image = rebake(corners, DECIMATE[rel], material, what)
+                # Its own texture, for this placing of it alone.
+                baked = (f'{key[0]} baked for {rel} #{builder.placed}',) + key[1:]
+                builder.add(baked, {**material, 'image': image}, cut)
     for attach, prop in a['props']:
         # 0 A.D. never draws a prop at `projectile`: it's what the unit shoots, launched from there.
         if attach == 'projectile':
@@ -702,9 +1090,10 @@ def place(builder, rel, at, depth=0):
 def bake(material):
     """A part's texture as it goes in an atlas: RGBA, no side over MAX, its alpha the owner's colour's mask or solid
     (or, see-through, as it is), with an object colour baked in by its mask."""
-    width, height, rgba = image_rgba(material['texture'])
+    width, height, rgba = material.get('image') or image_rgba(material['texture'])
     rgba = bytearray(rgba)
-    while max(width, height) > MAX:
+    # A texture baked for a decimated part is drawn across the whole part, not tiled: kept at its own size.
+    while max(width, height) > (BAKE_SIZE if material.get('image') else MAX):
         width, height, rgba = halve(width, height, rgba, weighted=material['transparent'])
     if material['transparent']:
         return width, height, rgba
@@ -890,7 +1279,9 @@ def write_glb(builder, path):
                 'Copyright (C) 2009 Wildfire Games. '
                 'Adapted from 0 A.D. by Wildfire Games (https://www.wildfiregames.com/), '
                 'CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): '
-                'posed, put together, converted and atlased by dom111'
+                'posed, put together, converted'
+                + (', simplified, its textures baked afresh,' if DECIMATE else '')
+                + ' and atlased by dom111'
             ),
         },
         'scene': 0,
@@ -905,6 +1296,8 @@ def write_glb(builder, path):
                     'converter': CONVERTER,
                     **({'drop': sorted(DROP)} if DROP else {}),
                     **({'turn': OPTIONS.turn} if OPTIONS.turn else {}),
+                    **({'decimate': dict(sorted(DECIMATE.items())), 'bake': BAKE_SIZE, 'blender': BLENDER}
+                       if DECIMATE else {}),
                     **({'ground': True} if OPTIONS.ground else {}),
                     'extent': extent,
                 },
@@ -943,36 +1336,11 @@ if builder.tris == 0:
     fail('nothing to draw')
 if DROP - DROPPED:
     fail(f'nothing to leave off as {sorted(DROP - DROPPED)}')
+if set(DECIMATE) - DECIMATED:
+    fail(f'no mesh to decimate as {sorted(set(DECIMATE) - DECIMATED)}')
 if OPTIONS.ground:
-    # As a building stands on the map's ground, not on the foundations 0 A.D. sinks into its terrain (or, at sea, into
-    #  the water), it's cut at its origin: a triangle wholly below it is left out, and one partly below is cut where it
-    #  meets it, its new corners' places, normals and texture taken along the edges they're on.
-    def meet(a, b):
-        (pa, na, ta), (pb, nb, tb) = a, b
-        s = pa[2] / (pa[2] - pb[2])
-        p = tuple(x + (y - x) * s for x, y in zip(pa, pb))
-        return (p[0], p[1], 0.0), tuple(x + (y - x) * s for x, y in zip(na, nb)), tuple(x + (y - x) * s for x, y in zip(ta, tb))
-
     for key, corners in builder.prims.items():
-        kept = []
-        for i in range(0, len(corners), 3):
-            tri = corners[i:i + 3]
-            if min(p[2] for p, _, _ in tri) >= 0:
-                kept += tri
-                continue
-            # Its outline above the ground, in the same turn, then laid as a fan.
-            outline = []
-            for j, a in enumerate(tri):
-                b = tri[(j + 1) % 3]
-                if a[0][2] >= 0:
-                    outline.append(a)
-                if (a[0][2] >= 0) != (b[0][2] >= 0):
-                    outline.append(meet(a, b))
-            for j in range(1, len(outline) - 1):
-                fan = [outline[0], outline[j], outline[j + 1]]
-                if len({c[0] for c in fan}) == 3:
-                    kept += fan
-        builder.prims[key] = kept
+        builder.prims[key] = cut_at_ground(corners)
     builder.tris = sum(len(corners) for corners in builder.prims.values()) // 3
 extent, atlas_bytes = write_glb(builder, OUT)
 print(f'{os.path.basename(OUT)}: {builder.tris} tris, {os.path.getsize(OUT)} bytes ({atlas_bytes} of atlas), extent {extent}')
