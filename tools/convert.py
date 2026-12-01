@@ -638,7 +638,9 @@ bpy.ops.object.modifier_apply(modifier='cut')
 bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
 bpy.ops.object.mode_set(mode='EDIT')
 bpy.ops.mesh.select_all(action='SELECT')
-bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.01)
+# Islands close together (0.4% of the texture apart): a cut mesh has thousands, and a wider margin would leave them
+#  a sliver of it each. The gaps are filled from their neighbours, so a far, smaller copy doesn't bleed in another's.
+bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.004)
 bpy.ops.object.mode_set(mode='OBJECT')
 target = bpy.data.materials.new('target')
 target.use_nodes = True
@@ -768,6 +770,8 @@ bpy.ops.wm.obj_export(filepath=out, export_selected_objects=True, forward_axis='
 # The side of a decimated part's baked texture (--bake), and how far from its cut surface the bake looks for the
 #  original's.
 BAKE_SIZE = OPTIONS.bake
+if OPTIONS.bake != parser.get_default('bake') and not DECIMATE:
+    sys.exit('--bake: nothing to bake without --decimate')
 if not 16 <= BAKE_SIZE <= 1008:
     sys.exit(f'--bake {BAKE_SIZE}: from 16 to 1,008 (a side of the atlas, 1,024, less its padding)')
 BAKE_REACH = 0.6

@@ -280,7 +280,7 @@
         "structures/seleucids/wonder.xml": 0.55
       },
       "atlas": 256,
-      "bake": 720
+      "bake": 640
     }
   }
 }
