@@ -150,7 +150,8 @@ for name, entry in roster['models'].items():
     # Taken as it is: it must have been built from the actor, in the pose and with the atlas the roster says, from the
     #  commit it names, by this converter.
     if [built.get(key) for key in ('actor', 'pose', 'atlas', 'source', 'converter')] + [
-        built.get('drop', []), built.get('turn', 0), built.get('ground', False), built.get('decimate', {})
+        built.get('drop', []), built.get('turn', 0), built.get('ground', False), built.get('decimate', {}),
+        built.get('blender'),
     ] != [
         entry['actor'],
         [anim, frame],
@@ -161,6 +162,7 @@ for name, entry in roster['models'].items():
         turn_of(entry),
         bool(entry.get('wonders')),
         decimate_of(entry),
+        roster['blender'] if decimate_of(entry) else None,
     ]:
         sys.exit(f'{name}: models/{name}.glb was built otherwise than roster.json says, or by another converter: build it')
     models[name] = {

@@ -25,7 +25,7 @@
   "models": {
     "hoplite": {
       "file": "models/hoplite.glb",
-      "sha256": "135c706200abd885363290254b22230cf59cef843ba6a901a422de49b56fd091",
+      "sha256": "65ec3dad4649dff1df2bdc0c6ac9ad6e0c2b17eccc7b926c8efa84c21d050337",
       "extent": {
         "across": [
           -0.87,
@@ -47,7 +47,7 @@
     },
     "archer": {
       "file": "models/archer.glb",
-      "sha256": "5e9767360d4f8cb72215577b0d7b66f64374e501928bf5496f15e51f8ba1e389",
+      "sha256": "8305bdd555ec4815ee6417df3be52caa94f23662865f8e2c3db1a03edd215138",
       "extent": {
         "across": [
           -1.515,
@@ -69,7 +69,7 @@
     },
     "legionary": {
       "file": "models/legionary.glb",
-      "sha256": "91412aa025d52b22ffb9de8673f609fc8410cfd36a90d0d1fbd7bf9ed44a0d9b",
+      "sha256": "a700dee4361c2e108763a1dc6adfb55808d71e21ede7243f5759a67c522baa79",
       "extent": {
         "across": [
           -0.925,
@@ -91,7 +91,7 @@
     },
     "pikeman": {
       "file": "models/pikeman.glb",
-      "sha256": "64abac539c6e1f82c274a97c90d12d89ffa07fce4d57269978ae407270b32aef",
+      "sha256": "5a41836601e4da883acd37381622f25d429dfb542764143acd76932139c14551",
       "extent": {
         "across": [
           -0.87,
@@ -114,7 +114,7 @@
     "horseman": {
       "file": "models/horseman.glb",
       "scale": 0.02925,
-      "sha256": "d1da90fe799d78142927bbb13298851c837386bf3a442e39f9fed80a750f2e51",
+      "sha256": "6cb24caee7d32bb80b768e3f6726d4d3b69c5ed239ba3adeba2195bab198a320",
       "extent": {
         "across": [
           -1.259,
@@ -137,7 +137,7 @@
     "chariot": {
       "file": "models/chariot.glb",
       "scale": 0.02925,
-      "sha256": "a9ceb0b424c8a0bf3d859642027fc7bd35a541b871995f908b107bdba4d6f6d7",
+      "sha256": "f996a3a548adb3343a2f9692e5ab2c622fdcbbb04430dac14ab3e706310be2bb",
       "extent": {
         "across": [
           -1.903,
@@ -159,7 +159,7 @@
     },
     "elephant": {
       "file": "models/elephant.glb",
-      "sha256": "89bf5db2546cfea0d21152c477e5f81d2239a87c1d1eb2f597b6d59771a44fed",
+      "sha256": "34071b8a8b37b75808aa31e73a49ef5c1aa9a9a9197f4200a33bdf2b2f26fedb",
       "extent": {
         "across": [
           -2.845,
@@ -182,7 +182,7 @@
     "onager": {
       "file": "models/onager.glb",
       "scale": 0.03,
-      "sha256": "738491ad8f7280693cffe73ebfe5892ed25f49ade98780aebfdd23ff9022833e",
+      "sha256": "be736b722726f1398022defa95e18e6be9a3891dfa2f5ff73866bada9da7ab76",
       "extent": {
         "across": [
           -3.419,
@@ -205,7 +205,7 @@
     "trader": {
       "file": "models/trader.glb",
       "scale": 0.03,
-      "sha256": "28764697c08604437b57c9fe2d73e01e7b88599018158cd2c0e72469ef263f30",
+      "sha256": "d5c468573c9a20f9f0d88c8c824b565a867655006311db63c539305b0998a57b",
       "extent": {
         "across": [
           -1.879,
@@ -228,7 +228,7 @@
     "trireme": {
       "file": "models/trireme.glb",
       "scale": 0.0067,
-      "sha256": "7b5699038c7078729752dad3fe5e633919279de0f5ebd91c5db86b81e0d2eeb2",
+      "sha256": "7f04ef7d78127f7d848e2fcb9b5a1b1d4fbc3708627a383f479c99719129316c",
       "extent": {
         "across": [
           -12.35,
@@ -250,7 +250,7 @@
     },
     "pine": {
       "file": "models/pine.glb",
-      "sha256": "a835dad4f955b92410921d971f3c5afba3977b1c64c2785a9c27e6792c3cdebf",
+      "sha256": "47d4072117b5eba6ac6aa6bf07217b934334b199e24f20db2c0616abc93a739d",
       "extent": {
         "across": [
           -8.141,
@@ -272,7 +272,7 @@
     },
     "beech": {
       "file": "models/beech.glb",
-      "sha256": "9645422e94ffb3931f26d42f248e1148f1df4e4aaf7f0ac314d335516af5d45a",
+      "sha256": "4d2cada4e8090d7aea379ab8ccfc4dc4b4481d4a5a78a0036e8bd47d1fd511de",
       "extent": {
         "across": [
           -5.321,
@@ -294,7 +294,7 @@
     },
     "teak": {
       "file": "models/teak.glb",
-      "sha256": "20cc7d6b179d20bc400afabfd3087f92680e477ce139bb18e1937065d9501deb",
+      "sha256": "aa82ae612fa25292b4aa06fbb72667f70ac996f84a549baebe78a39efe654cef",
       "extent": {
         "across": [
           -12.789,
@@ -316,7 +316,7 @@
     },
     "date-palm": {
       "file": "models/date-palm.glb",
-      "sha256": "44d40efb44acdc943caab07a2f346a8625b4200059b8e09c7b97b8c8d8fc1fc1",
+      "sha256": "04478a58a019d32467feefb826bf4ff5cd9306a23e64559f448de1a5bc9ac824",
       "extent": {
         "across": [
           -6.591,
@@ -338,7 +338,7 @@
     },
     "dead-tree": {
       "file": "models/dead-tree.glb",
-      "sha256": "121097b8401eee9dadaa442ada41b1eb7dcf783be073352855c466b0bf370b1c",
+      "sha256": "0cfa352e9c68e877cfcc542fbd4403625ab0f4d84e17140b28c9eff1fc8452f8",
       "extent": {
         "across": [
           -7.612,
@@ -360,7 +360,7 @@
     },
     "fir": {
       "file": "models/fir.glb",
-      "sha256": "cb0cad1968b204289665891ea51c7c060509a8d5813e81d1a32bb0bdbe92e7b2",
+      "sha256": "1aa16f9deb9c37fee881b13161b950b181ca575ed3cd5a8003047de93e24579d",
       "extent": {
         "across": [
           -4.57,
@@ -382,7 +382,7 @@
     },
     "large-oak": {
       "file": "models/large-oak.glb",
-      "sha256": "2a63babc5220b5553c235f37ed72e13df4ea338539dde608acd31cd0373834ec",
+      "sha256": "bb70dd759e2ba7b9e255025dc1e913e9a7c8ea3cb677f76b16dddde40b2f1090",
       "extent": {
         "across": [
           -9.852,
@@ -404,7 +404,7 @@
     },
     "holm-oak": {
       "file": "models/holm-oak.glb",
-      "sha256": "edccc45c4ac8b7befe2098e8b6d181a3af6b3805f4dd4fdb7207bb1ff0429457",
+      "sha256": "f96d15af1d3e2de73bfca3be6369855fd00b12b549c4aaca9f5d3bdb74a8e7b2",
       "extent": {
         "across": [
           -9.356,
@@ -426,7 +426,7 @@
     },
     "tropical-tree": {
       "file": "models/tropical-tree.glb",
-      "sha256": "dfbd3d6f9d001113bfea34248a8c847cc4b6f6c9c574edc2aabb896af6a7349f",
+      "sha256": "651c0d496c3640cfaaee8935fdc4b8a0f36245d8754c13553f1f2f216ddb13f6",
       "extent": {
         "across": [
           -13.535,
@@ -448,7 +448,7 @@
     },
     "banana": {
       "file": "models/banana.glb",
-      "sha256": "81f7ff99d616b32c0a1b7a80a888cc3409fd00c506e4ee6984287bd4fee63752",
+      "sha256": "d4e829682734446e8146807c566a712e130d2459f191878bce8c406c7a60afcb",
       "extent": {
         "across": [
           -4.223,
@@ -470,7 +470,7 @@
     },
     "colossus": {
       "file": "models/colossus.glb",
-      "sha256": "2c67c88cd8435de6662c2a147e9f26429381ae9e3b8e1f7a14206e9e3f9f4c08",
+      "sha256": "f333a0f442cadff3fca6dae8d41233999fea148937d73f93e248156719e74372",
       "extent": {
         "across": [
           -7.572,
@@ -492,7 +492,7 @@
     },
     "lighthouse": {
       "file": "models/lighthouse.glb",
-      "sha256": "b2756640efa449305c12a730b3c9ff7c15c73ae59a02d4e26ba583d83199b783",
+      "sha256": "544964dfec7ba369476dc477d282f7f3a4c997f6675366d6adbf1fcad3c91b58",
       "extent": {
         "across": [
           -19.912,
@@ -515,7 +515,7 @@
     },
     "library": {
       "file": "models/library.glb",
-      "sha256": "d0aec6a8da039d935cd599e0f284cd7c55eaf5ac6ad3df96b2ce105e0691fa56",
+      "sha256": "aceb1efb48badc21aad767c43f56d59b23a1739ca1e1cba9e9c1c511cf294663",
       "extent": {
         "across": [
           -11.745,
@@ -543,7 +543,7 @@
     },
     "academy": {
       "file": "models/academy.glb",
-      "sha256": "ecde2578ffefdb638c8edc0446029454e8f53c24a7e51f7e1e17ca92eb1946fe",
+      "sha256": "02613d616dd7d82a90fe18080d6c690bee1d159c137933025b0743d813b6f733",
       "extent": {
         "across": [
           -10.83,
@@ -565,7 +565,7 @@
     },
     "gardens": {
       "file": "models/gardens.glb",
-      "sha256": "fee346271abd3e842ee2c93bb8cbd152c9320a56e4b7d45a5e0a7b7e9407cc7e",
+      "sha256": "e900ee673f203b63fe0269e157ba19850f071f110a6f2508e115c6b054b5b182",
       "extent": {
         "across": [
           -28.679,
@@ -575,7 +575,7 @@
           -29.423,
           29.703
         ],
-        "height": 32.094
+        "height": 32.038
       },
       "from": {
         "actor": "structures/achaemenids/gardens_struct.xml",
@@ -584,22 +584,22 @@
           0
         ],
         "decimate": {
-          "props/structures/achaemenids/gardens_bush_lush_a.xml": 0.25,
-          "props/structures/achaemenids/gardens_grass_field.xml": 0.3,
-          "props/structures/achaemenids/gardens_log_b.xml": 0.3,
-          "props/structures/achaemenids/gardens_struct_nature.xml": 0.25,
-          "props/structures/achaemenids/gardens_tree_baobab_a.xml": 0.3,
+          "props/structures/achaemenids/gardens_bush_lush_a.xml": 0.2,
+          "props/structures/achaemenids/gardens_grass_field.xml": 0.5,
+          "props/structures/achaemenids/gardens_log_b.xml": 0.5,
+          "props/structures/achaemenids/gardens_struct_nature.xml": 0.2,
+          "props/structures/achaemenids/gardens_tree_baobab_a.xml": 0.5,
           "props/structures/achaemenids/gardens_tree_euro_beech_a_aut.xml": 0.3,
-          "props/structures/achaemenids/gardens_tree_palmdate_b.xml": 0.3,
-          "props/structures/achaemenids/gardens_trunk_deciduous_b.xml": 0.3,
-          "props/structures/achaemenids/gardens_turf.xml": 0.3,
+          "props/structures/achaemenids/gardens_tree_palmdate_b.xml": 0.5,
+          "props/structures/achaemenids/gardens_trunk_deciduous_b.xml": 0.5,
+          "props/structures/achaemenids/gardens_wrld_bush_b_2.xml": 0.5,
           "structures/achaemenids/gardens_struct.xml": 0.22
         }
       }
     },
     "oracle": {
       "file": "models/oracle.glb",
-      "sha256": "42d839315d51da8240b7a194b87419184704193f158c76c6e71fb26b9525b9ba",
+      "sha256": "d3b3fdfde3839a281b8619ff53a025226132c93fc4ba26c67c56f9aa4c61754e",
       "extent": {
         "across": [
           -32.032,

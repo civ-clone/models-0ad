@@ -8,6 +8,7 @@
     "art": "binaries/data/mods/public/art"
   },
   "atlas": 128,
+  "blender": "Blender 4.5.3 LTS",
   "scale": 0.039,
   "models": {
     "hoplite": {
@@ -247,15 +248,15 @@
       ],
       "decimate": {
         "structures/achaemenids/gardens_struct.xml": 0.22,
-        "props/structures/achaemenids/gardens_bush_lush_a.xml": 0.25,
-        "props/structures/achaemenids/gardens_struct_nature.xml": 0.25,
+        "props/structures/achaemenids/gardens_bush_lush_a.xml": 0.2,
+        "props/structures/achaemenids/gardens_struct_nature.xml": 0.2,
         "props/structures/achaemenids/gardens_tree_euro_beech_a_aut.xml": 0.3,
-        "props/structures/achaemenids/gardens_grass_field.xml": 0.3,
-        "props/structures/achaemenids/gardens_tree_baobab_a.xml": 0.3,
-        "props/structures/achaemenids/gardens_tree_palmdate_b.xml": 0.3,
-        "props/structures/achaemenids/gardens_turf.xml": 0.3,
-        "props/structures/achaemenids/gardens_trunk_deciduous_b.xml": 0.3,
-        "props/structures/achaemenids/gardens_log_b.xml": 0.3
+        "props/structures/achaemenids/gardens_grass_field.xml": 0.5,
+        "props/structures/achaemenids/gardens_tree_baobab_a.xml": 0.5,
+        "props/structures/achaemenids/gardens_tree_palmdate_b.xml": 0.5,
+        "props/structures/achaemenids/gardens_trunk_deciduous_b.xml": 0.5,
+        "props/structures/achaemenids/gardens_log_b.xml": 0.5,
+        "props/structures/achaemenids/gardens_wrld_bush_b_2.xml": 0.5
       }
     },
     "oracle": {
