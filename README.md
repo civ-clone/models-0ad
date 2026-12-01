@@ -45,13 +45,14 @@ Achaemenids' Hanging Gardens of Babylon and the Seleucids' temple of Apollo (the
   - a scale where it isn't the set's own, a pose where it isn't the first frame of its idle animation, and the
     largest a texture may be in its atlas (`atlas`) where it isn't the roster's;
   - the Wonders it draws (`wonders`), the props left off (`drop`: the library's date palms and the temple of Apollo's
-    cypresses and grass, as the map grows its own plants round a Wonder, and the cult statue inside the temple), how
-    far it's turned about up (`turn`: the Lighthouse and the temple, their long sides laid across their sites), and
-    the actors whose own meshes are cut down to a share, to fit the map's 12,000 triangles (`decimate`): a solid
-    part's triangles by Blender's collapse, its texture baked afresh onto it, as 0 A.D.'s tiled textures can't be
-    kept on a simplified mesh (the Hanging Gardens' terraces, and the temple and its reliefs), and a see-through
-    part's cards of leaves and grass thinned, each kept or left whole (the Gardens' plants). Decimating needs Blender,
-    the one the roster names (`blender`), as another may cut differently.
+    cypresses and grass, as the map grows its own plants round a Wonder; to fit the map's 12,000 triangles, the
+    temple's cult statue and reliefs, and a log in the Hanging Gardens), how far it's turned about up (`turn`: the
+    Lighthouse and the temple, their long sides laid across their sites), and the actors whose own meshes are cut
+    down to a share, also to fit (`decimate`): a solid part's triangles by Blender's collapse, its texture baked
+    afresh onto it, as 0 A.D.'s tiled textures can't be kept on a simplified mesh (the Gardens' terraces and the
+    temple), and a see-through part's small pieces (cards of leaves, tufts of grass) thinned, each kept or left whole,
+    its bigger ones (trunks) all kept (the Gardens' plants). Decimating needs Blender, the one the roster names
+    (`blender`), as another may cut differently.
 
   The converter puts an actor's props together as 0 A.D. does: a variant's props replace those on the points it names,
   and a point can hold any number of them. So the horsemen's, the chariot's and the trader's horses have their manes,

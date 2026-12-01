@@ -246,16 +246,17 @@
         "none",
         0
       ],
+      "drop": [
+        "props/structures/achaemenids/gardens_log_b.xml"
+      ],
       "decimate": {
-        "structures/achaemenids/gardens_struct.xml": 0.22,
-        "props/structures/achaemenids/gardens_bush_lush_a.xml": 0.2,
-        "props/structures/achaemenids/gardens_struct_nature.xml": 0.2,
-        "props/structures/achaemenids/gardens_tree_euro_beech_a_aut.xml": 0.3,
-        "props/structures/achaemenids/gardens_grass_field.xml": 0.5,
-        "props/structures/achaemenids/gardens_tree_baobab_a.xml": 0.5,
+        "structures/achaemenids/gardens_struct.xml": 0.27,
+        "props/structures/achaemenids/gardens_bush_lush_a.xml": 0.1,
+        "props/structures/achaemenids/gardens_struct_nature.xml": 0.12,
+        "props/structures/achaemenids/gardens_tree_euro_beech_a_aut.xml": 0.25,
+        "props/structures/achaemenids/gardens_grass_field.xml": 0.3,
+        "props/structures/achaemenids/gardens_tree_baobab_a.xml": 0.3,
         "props/structures/achaemenids/gardens_tree_palmdate_b.xml": 0.5,
-        "props/structures/achaemenids/gardens_trunk_deciduous_b.xml": 0.5,
-        "props/structures/achaemenids/gardens_log_b.xml": 0.5,
         "props/structures/achaemenids/gardens_wrld_bush_b_2.xml": 0.5
       }
     },
@@ -272,11 +273,11 @@
       "drop": [
         "flora/trees/mediterranean_cypress.xml",
         "props/flora/grass_soft_small_tall.xml",
+        "props/structures/seleucids/wonder_relief.xml",
         "props/structures/seleucids/wonder_statue.xml"
       ],
       "decimate": {
-        "structures/seleucids/wonder.xml": 0.37,
-        "props/structures/seleucids/wonder_relief.xml": 0.3
+        "structures/seleucids/wonder.xml": 0.55
       },
       "atlas": 256
     }

@@ -636,7 +636,7 @@ bpy.ops.object.modifier_apply(modifier='cut')
 bpy.ops.object.shade_smooth_by_angle(angle=math.radians(40))
 bpy.ops.object.mode_set(mode='EDIT')
 bpy.ops.mesh.select_all(action='SELECT')
-bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.004)
+bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.01)
 bpy.ops.object.mode_set(mode='OBJECT')
 target = bpy.data.materials.new('target')
 target.use_nodes = True
@@ -651,7 +651,7 @@ scene.cycles.samples = 1
 scene.render.bake.use_selected_to_active = True
 scene.render.bake.cage_extrusion = reach
 scene.render.bake.max_ray_distance = reach * 2
-scene.render.bake.margin = 4
+scene.render.bake.margin = 8
 hi.select_set(True)
 lo.select_set(True)
 bpy.context.view_layer.objects.active = lo
@@ -661,12 +661,29 @@ for socket in ('Color', 'Alpha'):
         if link.to_node == emit:
             links.remove(link)
     links.new(texture.outputs[socket], emit.inputs['Color'])
-    result = bpy.data.images.new(socket, size, size, alpha=False)
+    result = bpy.data.images.new(socket, size, size, alpha=True)
     result.colorspace_settings.name = 'Non-Color'
+    result.generated_color = (0, 0, 0, 0)
     baked.image = result
     bpy.ops.object.bake(type='EMIT')
     passes.append(np.array(result.pixels[:], dtype=np.float32).reshape(size, size, 4))
-rgba = np.concatenate([passes[0][:, :, :3], passes[1][:, :, :1]], axis=2)[::-1]
+# What the bake didn't reach (between islands, or in one smaller than a texel) is still clear: filled from its baked
+#  neighbours, ring by ring, so neither a gap's black nor its clear alpha (full owner's colour) shows, near or far.
+rgba = np.concatenate([passes[0][:, :, :3], passes[1][:, :, :1]], axis=2)
+done = passes[0][:, :, 3] > 0.5
+if not done.any():
+    raise SystemExit('Error: nothing baked')
+while not done.all():
+    total = np.zeros_like(rgba)
+    count = np.zeros(done.shape, dtype=np.float32)
+    for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)):
+        moved = np.roll(np.roll(done, dy, 0), dx, 1)
+        total += np.roll(np.roll(rgba, dy, 0), dx, 1) * moved[:, :, None]
+        count += moved
+    grow = ~done & (count > 0)
+    rgba[grow] = total[grow] / count[grow][:, None]
+    done = done | grow
+rgba = rgba[::-1]
 with open(raw, 'wb') as f:
     f.write(np.clip(np.rint(rgba * 255), 0, 255).astype(np.uint8).tobytes())
 bpy.data.objects.remove(hi)
@@ -738,8 +755,8 @@ def rebake(corners, ratio, material, what):
         try:
             run = subprocess.run([OPTIONS.blender, '-b', '--factory-startup', '--python-exit-code', '1',
                                   '--python-expr', BAKE_SCRIPT, '--', src, tex, out, raw, repr(ratio), str(BAKE_SIZE),
-                                  repr(BAKE_REACH)], capture_output=True, text=True)
-        except OSError as error:
+                                  repr(BAKE_REACH)], capture_output=True, text=True, timeout=1800)
+        except (OSError, subprocess.TimeoutExpired) as error:
             fail(f'decimating {what}: can\'t run Blender ({OPTIONS.blender}): {error}')
         if run.returncode != 0 or not os.path.isfile(out) or not os.path.isfile(raw):
             fail(f'decimating {what}: Blender failed: {(run.stdout + run.stderr).strip().splitlines()[-3:]}')
@@ -752,9 +769,16 @@ def rebake(corners, ratio, material, what):
     return cut, (BAKE_SIZE, BAKE_SIZE, image)
 
 
+# The most triangles a see-through piece may have and still be thinned: a card or a tuft. Bigger pieces (a tree's
+#  trunk, a log) are always kept, so nothing is left floating.
+THIN_MOST = 8
+
+
 def thin(corners, ratio, what):
-    """A see-through part (leaves, grass: cards a collapse would delete whole) thinned to about `ratio` of its pieces
-    (triangles joined by their corners' places), every piece kept or left whole, spread evenly through it."""
+    """A see-through part (cards of leaves, grass) thinned to about `ratio` of its small pieces (triangles joined by
+    their corners' places, of no more than THIN_MOST triangles), each kept or left whole, spread evenly through it:
+    taken in turn through 2 m cells, so each cell keeps its share. Bigger pieces are all kept, and so is at least one
+    piece of a part."""
     parent = {}
 
     def find(x):
@@ -771,12 +795,23 @@ def thin(corners, ratio, what):
     pieces = {}
     for tri in tris:
         pieces.setdefault(find(tuple(round(x, 5) for x in tri[0][0])), []).append(tri)
-    order = sorted(pieces.values(), key=lambda piece: tuple(round(sum(p[k] for t in piece for p, _, _ in t), 3)
-                                                           for k in range(3)))
-    chosen = [piece for i, piece in enumerate(order) if int((i + 1) * ratio) > int(i * ratio)]
+
+    def middle(piece):
+        points = [p for tri in piece for p, _, _ in tri]
+        return tuple(sum(p[k] for p in points) / len(points) for k in range(3))
+
+    small = sorted((piece for piece in pieces.values() if len(piece) <= THIN_MOST),
+                   key=lambda piece: (tuple(math.floor(c / 2) for c in middle(piece)),
+                                      tuple(round(c, 4) for c in middle(piece))))
+    chosen = [piece for piece in pieces.values() if len(piece) > THIN_MOST]
+    chosen += [piece for i, piece in enumerate(small)
+               if math.floor((i + 1) * ratio + 0.5) > math.floor(i * ratio + 0.5)]
+    if not chosen and small:
+        chosen = small[:1]
     kept = [corner for piece in chosen for tri in piece for corner in tri]
     if REPORT:
-        print(f'    thinned {what}: {len(order)} pieces to {len(chosen)}, {len(corners) // 3} to {len(kept) // 3} triangles')
+        print(f'    thinned {what}: {len(pieces)} pieces to {len(chosen)}, '
+              f'{len(corners) // 3} to {len(kept) // 3} triangles')
     return kept
 
 
@@ -907,7 +942,9 @@ def place(builder, rel, at, depth=0):
                 builder.add(key, material, thin(corners, DECIMATE[rel], what))
             else:
                 cut, image = rebake(corners, DECIMATE[rel], material, what)
-                builder.add((f'{key[0]} baked for {rel}',) + key[1:], {**material, 'image': image}, cut)
+                # Its own texture, for this placing of it alone.
+                baked = (f'{key[0]} baked for {rel} #{builder.placed}',) + key[1:]
+                builder.add(baked, {**material, 'image': image}, cut)
     for attach, prop in a['props']:
         # 0 A.D. never draws a prop at `projectile`: it's what the unit shoots, launched from there.
         if attach == 'projectile':

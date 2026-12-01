@@ -162,7 +162,7 @@ for name, entry in roster['models'].items():
         turn_of(entry),
         bool(entry.get('wonders')),
         decimate_of(entry),
-        roster['blender'] if decimate_of(entry) else None,
+        roster.get('blender') if decimate_of(entry) else None,
     ]:
         sys.exit(f'{name}: models/{name}.glb was built otherwise than roster.json says, or by another converter: build it')
     models[name] = {
