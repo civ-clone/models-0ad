@@ -8,8 +8,9 @@ Units, trees and Wonders for [civ.one](https://civ.one)'s 3D map, converted from
 Roman era. So this set covers the early units, and the 3D map draws the rest with its own figures, or with other
 sets. Its trees are as finely made, and few-sided enough to stand by the thousand in a forest: a pine and a fir; a
 large oak, a holm oak and a beech, drawn as the map's birch; a teak, a tropical tree, a date palm and a banana; and a
-dead tree. And it draws four of the ancient Wonders from 0 A.D.'s own: the Colossus of Rhodes, the Pharos (the
-Lighthouse), the Ptolemies' library (the Great Library) and the Han imperial academy (Sun Tzu's War Academy).
+dead tree. And it draws six of the ancient Wonders from 0 A.D.'s own: the Colossus of Rhodes, the Pharos (the
+Lighthouse), the Ptolemies' library (the Great Library), the Han imperial academy (Sun Tzu's War Academy), the
+Achaemenids' Hanging Gardens of Babylon and the Seleucids' temple of Apollo (the Oracle).
 
 ## What's here
 
@@ -43,9 +44,11 @@ Lighthouse), the Ptolemies' library (the Great Library) and the Han imperial aca
   - the unit types it draws, each by one model, and the plants, each by one model;
   - a scale where it isn't the set's own, a pose where it isn't the first frame of its idle animation, and the
     largest a texture may be in its atlas (`atlas`) where it isn't the roster's;
-  - the Wonders it draws (`wonders`), the props left off (`drop`: the library's date palms, as the map grows its own
-    plants round a Wonder) and how far it's turned about up (`turn`: the Lighthouse, its long quay laid across its
-    site).
+  - the Wonders it draws (`wonders`), the props left off (`drop`: the library's date palms and the temple of Apollo's
+    cypresses and grass, as the map grows its own plants round a Wonder, and the cult statue inside the temple), how
+    far it's turned about up (`turn`: the Lighthouse and the temple, their long sides laid across their sites), and
+    the actors whose own meshes are cut down to a share of their triangles (`decimate`, by Blender's collapse: the
+    Hanging Gardens' terraces and plants, and the temple and its reliefs, to fit the map's 12,000 triangles).
 
   The converter puts an actor's props together as 0 A.D. does: a variant's props replace those on the points it names,
   and a point can hold any number of them. So the horsemen's, the chariot's and the trader's horses have their manes,

@@ -235,6 +235,49 @@
         0
       ],
       "atlas": 512
+    },
+    "gardens": {
+      "actor": "structures/achaemenids/gardens_struct.xml",
+      "wonders": [
+        "HangingGardens"
+      ],
+      "pose": [
+        "none",
+        0
+      ],
+      "decimate": {
+        "structures/achaemenids/gardens_struct.xml": 0.22,
+        "props/structures/achaemenids/gardens_bush_lush_a.xml": 0.25,
+        "props/structures/achaemenids/gardens_struct_nature.xml": 0.25,
+        "props/structures/achaemenids/gardens_tree_euro_beech_a_aut.xml": 0.3,
+        "props/structures/achaemenids/gardens_grass_field.xml": 0.3,
+        "props/structures/achaemenids/gardens_tree_baobab_a.xml": 0.3,
+        "props/structures/achaemenids/gardens_tree_palmdate_b.xml": 0.3,
+        "props/structures/achaemenids/gardens_turf.xml": 0.3,
+        "props/structures/achaemenids/gardens_trunk_deciduous_b.xml": 0.3,
+        "props/structures/achaemenids/gardens_log_b.xml": 0.3
+      }
+    },
+    "oracle": {
+      "actor": "structures/seleucids/wonder.xml",
+      "wonders": [
+        "Oracle"
+      ],
+      "pose": [
+        "none",
+        0
+      ],
+      "turn": 90,
+      "drop": [
+        "flora/trees/mediterranean_cypress.xml",
+        "props/flora/grass_soft_small_tall.xml",
+        "props/structures/seleucids/wonder_statue.xml"
+      ],
+      "decimate": {
+        "structures/seleucids/wonder.xml": 0.37,
+        "props/structures/seleucids/wonder_relief.xml": 0.3
+      },
+      "atlas": 256
     }
   }
 }

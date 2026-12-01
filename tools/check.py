@@ -264,8 +264,9 @@ for name, entry in roster['models'].items():
     pose = entry.get('pose', ['Idle', 0])
     drop = sorted(entry.get('drop', []))
     turn = entry.get('turn', 0)
+    decimate = {actor: float(ratio) for actor, ratio in sorted(entry.get('decimate', {}).items())}
     if model.get('from') != {'actor': entry['actor'], 'pose': pose, **({'drop': drop} if drop else {}),
-                             **({'turn': turn} if turn else {})}:
+                             **({'turn': turn} if turn else {}), **({'decimate': decimate} if decimate else {})}:
         problem(f'{name}: manifest says it is from {model.get("from")}, roster says {entry["actor"]} in {pose}'
                 + (f' without {drop}' if drop else '') + (f' turned {turn}' if turn else ''))
     if model.get('scale') != entry.get('scale'):
@@ -286,7 +287,7 @@ for name, entry in roster['models'].items():
         continue
     built = gltf['scenes'][gltf.get('scene', 0)].get('extras', {})
     if [built.get(key) for key in ('actor', 'pose', 'atlas', 'source', 'converter')] + [
-        built.get('drop', []), built.get('turn', 0), built.get('ground', False)
+        built.get('drop', []), built.get('turn', 0), built.get('ground', False), built.get('decimate', {})
     ] != [
         entry['actor'],
         pose,
@@ -296,6 +297,7 @@ for name, entry in roster['models'].items():
         drop,
         turn,
         bool(entry.get('wonders')),
+        decimate,
     ]:
         problem(f'{name}: {model["file"]} was built otherwise than roster.json says, or by another converter')
     # A Wonder, as civ.one's 3D map draws one in each city that has it: no more than it can draw of one.

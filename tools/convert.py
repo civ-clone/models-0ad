@@ -13,6 +13,8 @@ points (nested), drawn from one texture atlas (and a second for what's see-throu
   an `objectcolor*` part's colour (the actor's <color>, hair) baked in by its own mask. The glTF material carries
   extras.playerColour.
 - See-through parts (`basic_trans*`: tails, manes) go in a second atlas, cut out where their alpha is under a half.
+- --decimate ACTOR=RATIO cuts that actor's own meshes, material by material, to about RATIO of their triangles, with
+  Blender's collapse decimation (--blender), run on them as OBJ files in a temporary directory.
 
 It fails, writing nothing, where a file the actor names is missing, can't be read, or is still a Git LFS pointer, and
 where it would draw nothing.
@@ -39,6 +41,10 @@ parser.add_argument('--ground', action='store_true',
                     help='cut it at the ground: what 0 A.D. sinks below its origin left out')
 parser.add_argument('--turn', type=float, default=0, help='degrees to turn it about up, counter-clockwise from above')
 parser.add_argument('--drop', action='append', default=[], help='a prop actor to leave off, with its own props (repeatable)')
+parser.add_argument('--decimate', action='append', default=[], metavar='ACTOR=RATIO',
+                    help="an actor's own meshes cut to this share of their triangles, by Blender (repeatable)")
+parser.add_argument('--blender', default='/Applications/Blender.app/Contents/MacOS/Blender',
+                    help='Blender, for --decimate (4.5 was used)')
 OPTIONS = parser.parse_args()
 ART = OPTIONS.art
 ACTOR = OPTIONS.actor
@@ -87,6 +93,16 @@ def under_art(*parts):
 REPORT = OPTIONS.report
 DROP = set(OPTIONS.drop)
 DROPPED = set()
+DECIMATE = {}
+for spec in OPTIONS.decimate:
+    rel, _, ratio = spec.rpartition('=')
+    try:
+        DECIMATE[rel] = float(ratio)
+    except ValueError:
+        sys.exit(f'--decimate {spec}: not ACTOR=RATIO')
+    if not rel or not 0 < DECIMATE[rel] < 1:
+        sys.exit(f'--decimate {spec}: the ratio must be between 0 and 1')
+DECIMATED = set()
 
 # ---- matrices: row-major 4x4 lists, column vectors (M x v), as COLLADA writes them.
 
@@ -563,6 +579,76 @@ def halve(width, height, rgba, weighted=False):
 # ---- building
 
 
+# Blender's collapse decimation, run on one part's triangles as an OBJ (positions welded, so it can collapse edges;
+#  texture seams kept). Its result is read back as triangles; their normals are Blender's, smoothed within 40 degrees.
+DECIMATE_SCRIPT = """
+import bpy, math, sys
+src, out, ratio = sys.argv[sys.argv.index('--') + 1:]
+bpy.ops.wm.obj_import(filepath=src, forward_axis='Y', up_axis='Z', validate_meshes=True)
+ob = bpy.context.selected_objects[0]
+bpy.context.view_layer.objects.active = ob
+ob.data.shade_smooth()
+bpy.ops.object.shade_auto_smooth(angle=math.radians(40))
+m = ob.modifiers.new('decimate', 'DECIMATE')
+m.decimate_type = 'COLLAPSE'
+m.ratio = float(ratio)
+m.use_collapse_triangulate = True
+bpy.ops.wm.obj_export(filepath=out, export_selected_objects=True, forward_axis='Y', up_axis='Z', apply_modifiers=True,
+                      export_uv=True, export_normals=True, export_materials=False, export_triangulated_mesh=True)
+"""
+
+
+def decimate(corners, ratio, what):
+    """Corners (position, normal, uv), three a triangle, cut by Blender to about `ratio` of their triangles."""
+    import subprocess
+    import tempfile
+    with tempfile.TemporaryDirectory() as work:
+        src, out = os.path.join(work, 'in.obj'), os.path.join(work, 'out.obj')
+        index = {}
+        with open(src, 'w') as f:
+            for p, _, t in corners:
+                key = tuple(round(c, 5) for c in p)
+                if key not in index:
+                    index[key] = len(index) + 1
+                    f.write('v %.6f %.6f %.6f\n' % p)
+            for i, (_, _, t) in enumerate(corners):
+                f.write('vt %.6f %.6f\n' % t)
+            for i in range(0, len(corners), 3):
+                f.write('f ' + ' '.join(f'{index[tuple(round(c, 5) for c in corners[i + j][0])]}/{i + j + 1}'
+                                        for j in range(3)) + '\n')
+        run = subprocess.run([OPTIONS.blender, '-b', '--factory-startup', '--python-expr', DECIMATE_SCRIPT, '--',
+                              src, out, repr(ratio)], capture_output=True, text=True)
+        if run.returncode != 0 or not os.path.isfile(out):
+            fail(f'decimating {what}: Blender failed: {(run.stdout + run.stderr).strip().splitlines()[-3:]}')
+        v, vt, vn, cut = [], [], [], []
+        for line in open(out):
+            word, *rest = line.split()
+            if word == 'v':
+                v.append(tuple(float(x) for x in rest))
+            elif word == 'vt':
+                vt.append(tuple(float(x) for x in rest[:2]))
+            elif word == 'vn':
+                vn.append(tuple(float(x) for x in rest))
+            elif word == 'f':
+                if len(rest) != 3:
+                    fail(f'decimating {what}: Blender wrote a face of {len(rest)} corners')
+                for corner in rest:
+                    vi, ti, ni = (int(x) for x in corner.split('/'))
+                    cut.append((v[vi - 1], vn[ni - 1], vt[ti - 1]))
+    # Where Blender gives a corner no normal (a sliver's), it takes its triangle's own.
+    for i in range(0, len(cut), 3):
+        (a, _, _), (b, _, _), (c, _, _) = cut[i:i + 3]
+        u, w = [b[k] - a[k] for k in range(3)], [c[k] - a[k] for k in range(3)]
+        face = (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0])
+        for j in range(i, i + 3):
+            p, n, t = cut[j]
+            if sum(x * x for x in n) < 1e-12:
+                cut[j] = (p, face, t)
+    if REPORT:
+        print(f'    decimated {what}: {len(corners) // 3} to {len(cut) // 3} triangles')
+    return cut
+
+
 class Builder:
     def __init__(self):
         # How many actors have been placed, the unit's own and its props'.
@@ -606,6 +692,10 @@ def place(builder, rel, at, depth=0):
         elif depth == 0:
             fail(f'no {ANIM} animation: pose it with --anim none')
     if dae is not None:
+        # An actor to decimate gathers its own meshes apart, to be cut down together, material by material.
+        target = Builder() if rel in DECIMATE else builder
+        if rel in DECIMATE:
+            DECIMATED.add(rel)
         base = a['textures'].get('baseTex')
         material = {
             'texture': base,
@@ -672,12 +762,15 @@ def place(builder, rel, at, depth=0):
                     m = skinning[j] if j >= 0 else bsm
                     world = mul(at, dae.axis)
                     out.append((point(world, posed_pos[vi]), vector(mul(world, m), n), t))
-                builder.add(key, material, out)
+                target.add(key, material, out)
             for ig in inst.findall(dae.q('instance_geometry')):
                 geom = dae.by_id[ig.get('url').lstrip('#')]
                 corners, positions = dae.geometry(geom)
                 nw = mul(at, mul(dae.axis, dae.world(inst, posed)))
-                builder.add(key, material, [(point(nw, positions[vi]), vector(nw, n), t) for vi, n, t in corners])
+                target.add(key, material, [(point(nw, positions[vi]), vector(nw, n), t) for vi, n, t in corners])
+        for key, corners in target.prims.items():
+            if target is not builder:
+                builder.add(key, target.materials[key], decimate(corners, DECIMATE[rel], f'{rel} ({key[0]})'))
     for attach, prop in a['props']:
         # 0 A.D. never draws a prop at `projectile`: it's what the unit shoots, launched from there.
         if attach == 'projectile':
@@ -905,6 +998,7 @@ def write_glb(builder, path):
                     'converter': CONVERTER,
                     **({'drop': sorted(DROP)} if DROP else {}),
                     **({'turn': OPTIONS.turn} if OPTIONS.turn else {}),
+                    **({'decimate': dict(sorted(DECIMATE.items()))} if DECIMATE else {}),
                     **({'ground': True} if OPTIONS.ground else {}),
                     'extent': extent,
                 },
@@ -943,6 +1037,8 @@ if builder.tris == 0:
     fail('nothing to draw')
 if DROP - DROPPED:
     fail(f'nothing to leave off as {sorted(DROP - DROPPED)}')
+if set(DECIMATE) - DECIMATED:
+    fail(f'no mesh to decimate as {sorted(set(DECIMATE) - DECIMATED)}')
 if OPTIONS.ground:
     # As a building stands on the map's ground, not on the foundations 0 A.D. sinks into its terrain (or, at sea, into
     #  the water), it's cut at its origin: a triangle wholly below it is left out, and one partly below is cut where it

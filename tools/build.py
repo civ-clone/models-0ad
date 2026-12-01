@@ -32,6 +32,8 @@ ROOT = os.path.dirname(HERE)
 parser = argparse.ArgumentParser(description='Builds the models and the manifest from roster.json.')
 parser.add_argument('art', help="0 A.D.'s binaries/data/mods/public/art, at the roster's commit")
 parser.add_argument('--only', help='the models to build, by name, comma-separated')
+parser.add_argument('--blender', default='/Applications/Blender.app/Contents/MacOS/Blender',
+                    help='Blender, for a model the roster decimates (4.5 was used)')
 options = parser.parse_args()
 
 roster = json.load(open(os.path.join(ROOT, 'roster.json')))
@@ -101,6 +103,10 @@ def turn_of(entry):
     return entry.get('turn', 0)
 
 
+def decimate_of(entry):
+    return {actor: float(ratio) for actor, ratio in sorted(entry.get('decimate', {}).items())}
+
+
 models = {}
 
 for name, entry in roster['models'].items():
@@ -125,6 +131,8 @@ for name, entry in roster['models'].items():
                 source['commit'],
                 *[arg for actor in drop_of(entry) for arg in ('--drop', actor)],
                 *(['--turn', str(turn_of(entry))] if turn_of(entry) else []),
+                *[arg for actor, ratio in decimate_of(entry).items() for arg in ('--decimate', f'{actor}={ratio!r}')],
+                *(['--blender', options.blender] if decimate_of(entry) else []),
                 # A Wonder stands on the map's ground, cut where 0 A.D.'s terrain would hide it.
                 *(['--ground'] if entry.get('wonders') else []),
             ],
@@ -142,7 +150,7 @@ for name, entry in roster['models'].items():
     # Taken as it is: it must have been built from the actor, in the pose and with the atlas the roster says, from the
     #  commit it names, by this converter.
     if [built.get(key) for key in ('actor', 'pose', 'atlas', 'source', 'converter')] + [
-        built.get('drop', []), built.get('turn', 0), built.get('ground', False)
+        built.get('drop', []), built.get('turn', 0), built.get('ground', False), built.get('decimate', {})
     ] != [
         entry['actor'],
         [anim, frame],
@@ -152,6 +160,7 @@ for name, entry in roster['models'].items():
         drop_of(entry),
         turn_of(entry),
         bool(entry.get('wonders')),
+        decimate_of(entry),
     ]:
         sys.exit(f'{name}: models/{name}.glb was built otherwise than roster.json says, or by another converter: build it')
     models[name] = {
@@ -164,6 +173,7 @@ for name, entry in roster['models'].items():
             'pose': [anim, frame],
             **({'drop': drop_of(entry)} if drop_of(entry) else {}),
             **({'turn': turn_of(entry)} if turn_of(entry) else {}),
+            **({'decimate': decimate_of(entry)} if decimate_of(entry) else {}),
         },
     }
 
