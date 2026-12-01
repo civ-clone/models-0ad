@@ -107,6 +107,10 @@ def decimate_of(entry):
     return {actor: float(ratio) for actor, ratio in sorted(entry.get('decimate', {}).items())}
 
 
+def bake_of(entry):
+    return entry.get('bake', 496) if decimate_of(entry) else None
+
+
 models = {}
 
 for name, entry in roster['models'].items():
@@ -132,7 +136,7 @@ for name, entry in roster['models'].items():
                 *[arg for actor in drop_of(entry) for arg in ('--drop', actor)],
                 *(['--turn', str(turn_of(entry))] if turn_of(entry) else []),
                 *[arg for actor, ratio in decimate_of(entry).items() for arg in ('--decimate', f'{actor}={ratio!r}')],
-                *(['--blender', options.blender] if decimate_of(entry) else []),
+                *(['--blender', options.blender, '--bake', str(bake_of(entry))] if decimate_of(entry) else []),
                 # A Wonder stands on the map's ground, cut where 0 A.D.'s terrain would hide it.
                 *(['--ground'] if entry.get('wonders') else []),
             ],
@@ -151,7 +155,7 @@ for name, entry in roster['models'].items():
     #  commit it names, by this converter.
     if [built.get(key) for key in ('actor', 'pose', 'atlas', 'source', 'converter')] + [
         built.get('drop', []), built.get('turn', 0), built.get('ground', False), built.get('decimate', {}),
-        built.get('blender'),
+        built.get('blender'), built.get('bake'),
     ] != [
         entry['actor'],
         [anim, frame],
@@ -163,6 +167,7 @@ for name, entry in roster['models'].items():
         bool(entry.get('wonders')),
         decimate_of(entry),
         roster.get('blender') if decimate_of(entry) else None,
+        bake_of(entry),
     ]:
         sys.exit(f'{name}: models/{name}.glb was built otherwise than roster.json says, or by another converter: build it')
     models[name] = {
@@ -175,7 +180,7 @@ for name, entry in roster['models'].items():
             'pose': [anim, frame],
             **({'drop': drop_of(entry)} if drop_of(entry) else {}),
             **({'turn': turn_of(entry)} if turn_of(entry) else {}),
-            **({'decimate': decimate_of(entry)} if decimate_of(entry) else {}),
+            **({'decimate': decimate_of(entry), 'bake': bake_of(entry)} if decimate_of(entry) else {}),
         },
     }
 

@@ -14,7 +14,7 @@ points (nested), drawn from one texture atlas (and a second for what's see-throu
   extras.playerColour.
 - See-through parts (`basic_trans*`: tails, manes) go in a second atlas, cut out where their alpha is under a half.
 - --decimate ACTOR=RATIO cuts that actor's own meshes, material by material, to about RATIO: a solid part's triangles
-  by Blender's collapse (--blender), its texture baked afresh onto it (BAKE_SIZE square, kept at that size in the
+  by Blender's collapse (--blender), its texture baked afresh onto it (--bake square, kept at that size in the
   atlas), and a see-through part's pieces (cards of leaves, grass) thinned, each kept or left whole. Blender works on
   OBJ files in a temporary directory.
 
@@ -45,6 +45,8 @@ parser.add_argument('--turn', type=float, default=0, help='degrees to turn it ab
 parser.add_argument('--drop', action='append', default=[], help='a prop actor to leave off, with its own props (repeatable)')
 parser.add_argument('--decimate', action='append', default=[], metavar='ACTOR=RATIO',
                     help="an actor's own meshes cut to this share of their triangles, by Blender (repeatable)")
+parser.add_argument('--bake', type=int, default=496,
+                    help="the side of a decimated solid part's baked texture (496: two fit, padded, across 1,024)")
 parser.add_argument('--blender', default='/Applications/Blender.app/Contents/MacOS/Blender',
                     help='Blender, for --decimate (4.5 was used)')
 OPTIONS = parser.parse_args()
@@ -647,7 +649,6 @@ lo.data.materials.append(target)
 scene = bpy.context.scene
 scene.render.engine = 'CYCLES'
 scene.cycles.device = 'CPU'
-scene.cycles.samples = 16
 scene.render.bake.use_selected_to_active = True
 scene.render.bake.cage_extrusion = reach
 scene.render.bake.max_ray_distance = reach * 2
@@ -658,7 +659,10 @@ hi.select_set(True)
 lo.select_set(True)
 bpy.context.view_layer.objects.active = lo
 passes = []
-for socket in ('Color', 'Alpha'):
+# The colour is averaged over 16 samples a texel, so a tiled roof doesn't alias into blotches; the owner's colour's
+#  mask, near enough all or nothing in 0 A.D., is taken at one, so its thin lines stay lines, not wider faint bands.
+for socket, samples in (('Color', 16), ('Alpha', 1)):
+    scene.cycles.samples = samples
     for link in list(links):
         if link.to_node == emit:
             links.remove(link)
@@ -758,9 +762,9 @@ lo.select_set(True)
 bpy.ops.wm.obj_export(filepath=out, export_selected_objects=True, forward_axis='Y', up_axis='Z', export_uv=True,
                       export_normals=True, export_materials=False, export_triangulated_mesh=True)
 """
-# The side of a decimated part's baked texture (two, with the atlas's 8 px round each, fit across 1,024), and how
-#  far from its cut surface the bake looks for the original's.
-BAKE_SIZE = 496
+# The side of a decimated part's baked texture (--bake), and how far from its cut surface the bake looks for the
+#  original's.
+BAKE_SIZE = OPTIONS.bake
 BAKE_REACH = 0.6
 
 
@@ -870,6 +874,8 @@ def rebake(corners, ratio, material, what):
 # The most triangles a see-through piece may have and still be thinned: a card or a tuft. Bigger pieces (a tree's
 #  trunk, a log) are always kept, so nothing is left floating.
 THIN_MOST = 8
+# The most a kept small piece is grown, to make up for those thinned away.
+THIN_GROW = 2.0
 
 
 def thin(corners, ratio, what):
@@ -906,7 +912,15 @@ def thin(corners, ratio, what):
                if math.floor((i + 1) * ratio + 0.5) > math.floor(i * ratio + 0.5)]
     if not chosen and small:
         chosen = small[:1]
-    kept = [corner for piece in chosen for tri in piece for corner in tri]
+    # Each small piece kept is grown about its middle, by up to twice, so the part covers about as much as it did.
+    grow = min(THIN_GROW, (1 / ratio) ** 0.5)
+    kept = []
+    for piece in chosen:
+        if len(piece) > THIN_MOST:
+            kept += [corner for tri in piece for corner in tri]
+            continue
+        m = middle(piece)
+        kept += [(tuple(m[k] + (p[k] - m[k]) * grow for k in range(3)), n, t) for tri in piece for p, n, t in tri]
     if REPORT:
         print(f'    thinned {what}: {len(pieces)} pieces to {len(chosen)}, '
               f'{len(corners) // 3} to {len(kept) // 3} triangles')
@@ -1276,7 +1290,8 @@ def write_glb(builder, path):
                     'converter': CONVERTER,
                     **({'drop': sorted(DROP)} if DROP else {}),
                     **({'turn': OPTIONS.turn} if OPTIONS.turn else {}),
-                    **({'decimate': dict(sorted(DECIMATE.items())), 'blender': BLENDER} if DECIMATE else {}),
+                    **({'decimate': dict(sorted(DECIMATE.items())), 'bake': BAKE_SIZE, 'blender': BLENDER}
+                       if DECIMATE else {}),
                     **({'ground': True} if OPTIONS.ground else {}),
                     'extent': extent,
                 },
