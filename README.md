@@ -81,10 +81,13 @@ python3 -I tools/build.py <0ad>/binaries/data/mods/public/art
 python3 -I tools/check.py
 ```
 
-The tools need only Python 3, with nothing to install. They read 0 A.D.'s files as data (XML, COLLADA, PNG, DDS) and
-run nothing from them. Each model records the 0 A.D. commit it's from and the converter that built it, so a change to
-either means building them all again. The same build makes the same files with the same zlib; another zlib may
-compress the atlases differently, though their pixels are the same.
+The tools need only Python 3, with nothing to install, but for the models the roster decimates (the Hanging Gardens
+and the Oracle), which also need Blender: the one the roster names (`blender`, 4.5.3), as another may cut and bake
+them differently (`build.py --blender` says where it is). They read 0 A.D.'s files as data (XML, COLLADA, PNG, DDS)
+and run nothing from them; Blender is given only OBJ and PNG files the converter writes. Each model records the 0 A.D.
+commit it's from and the converter that built it, so a change to either means building them all again. The same build
+makes the same files with the same zlib (and, for a decimated model, the same Blender); another zlib may compress the
+atlases differently, though their pixels are the same.
 
 `convert.py` builds one model from one actor:
 - **Variants:** it takes the first variant of each of the actor's groups.
@@ -97,6 +100,13 @@ compress the atlases differently, though their pixels are the same.
   edge: the beech's, the large oak's and the tropical tree's leaves reach past theirs, so less of their textures show on
   them than in 0 A.D. (#8). Each part has 8 px of its own edges round it, and the rest of the atlas is the parts' mean
   colour, so the smaller copies a far-off map is drawn with don't darken their edges.
+- **Ground:** a Wonder is cut at its origin (`--ground`), where 0 A.D. sinks its foundations into its terrain.
+- **Decimation** (`--decimate ACTOR=RATIO`, only where the roster says): the actor's own meshes are cut down, after
+  the ground cut. A solid part is collapsed by Blender to about RATIO of its triangles, unwrapped afresh and its
+  texture (colour and owner's-colour mask) baked from the original onto a 496 px texture of its own; texels the bake
+  misses (slivers) are read from the original at the nearest point, and the gaps between are filled from their
+  neighbours. A see-through part's small pieces (cards, tufts) are thinned to RATIO, each kept or left whole, its
+  bigger pieces (trunks) all kept.
 
 ## Licence
 

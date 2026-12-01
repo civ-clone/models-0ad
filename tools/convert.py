@@ -647,11 +647,13 @@ lo.data.materials.append(target)
 scene = bpy.context.scene
 scene.render.engine = 'CYCLES'
 scene.cycles.device = 'CPU'
-scene.cycles.samples = 1
+scene.cycles.samples = 16
 scene.render.bake.use_selected_to_active = True
 scene.render.bake.cage_extrusion = reach
 scene.render.bake.max_ray_distance = reach * 2
 scene.render.bake.margin = 8
+# The bake writes only what it reaches; the rest stays clear, to be told apart and filled.
+scene.render.bake.use_clear = False
 hi.select_set(True)
 lo.select_set(True)
 bpy.context.view_layer.objects.active = lo
@@ -671,8 +673,73 @@ for socket in ('Color', 'Alpha'):
 #  neighbours, ring by ring, so neither a gap's black nor its clear alpha (full owner's colour) shows, near or far.
 rgba = np.concatenate([passes[0][:, :, :3], passes[1][:, :, :1]], axis=2)
 done = passes[0][:, :, 3] > 0.5
-if not done.any():
-    raise SystemExit('Error: nothing baked')
+if done.all() or not done.any():
+    raise SystemExit(f'Error: the bake reached {done.mean():.0%} of its texture, so its gaps cannot be told apart')
+# The bake leaves out a texel whose middle no triangle covers: slivers a texel or less wide (a terrace's rim). Each
+#  such texel within a texel of a triangle is taken from the original directly: its place on the cut surface, the
+#  nearest point to it on the original, and the original's texture there.
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+source_px = np.array(image.pixels[:], dtype=np.float32).reshape(image.size[1], image.size[0], 4)
+hi_mesh = hi.data
+hi_uv = hi_mesh.uv_layers.active.data
+tree = BVHTree.FromPolygons([tuple(v.co) for v in hi_mesh.vertices], [tuple(p.vertices) for p in hi_mesh.polygons])
+lo_mesh = lo.data
+lo_uv = lo_mesh.uv_layers.active.data
+lo_mesh.calc_loop_triangles()
+def nearest_colour(point):
+    location, _, index, _ = tree.find_nearest(Vector(point))
+    if location is None:
+        return None
+    poly = hi_mesh.polygons[index]
+    corners = [hi_mesh.vertices[v].co for v in poly.vertices[:3]]
+    uvs = [hi_uv[i].uv for i in poly.loop_indices[:3]]
+    a, b, c = corners
+    v0, v1, v2 = b - a, c - a, location - a
+    d00, d01, d11, d20, d21 = v0.dot(v0), v0.dot(v1), v1.dot(v1), v2.dot(v0), v2.dot(v1)
+    det = d00 * d11 - d01 * d01
+    if abs(det) < 1e-12:
+        u, v = 0.0, 0.0
+    else:
+        u, v = (d11 * d20 - d01 * d21) / det, (d00 * d21 - d01 * d20) / det
+    uv = uvs[0] * (1 - u - v) + uvs[1] * u + uvs[2] * v
+    h, w = source_px.shape[:2]
+    return source_px[int((uv.y % 1) * h) % h, int((uv.x % 1) * w) % w]
+for tri in lo_mesh.loop_triangles:
+    t = np.array([tuple(lo_uv[i].uv) for i in tri.loops]) * size
+    p = np.array([tuple(lo_mesh.vertices[v].co) for v in tri.vertices])
+    lo_x, lo_y = np.floor(t.min(0) - 1).astype(int)
+    hi_x, hi_y = np.ceil(t.max(0) + 1).astype(int)
+    for y in range(max(0, lo_y), min(size, hi_y + 1)):
+        for x in range(max(0, lo_x), min(size, hi_x + 1)):
+            if done[y, x]:
+                continue
+            q = np.array([x + 0.5, y + 0.5])
+            # The closest point to the texel's middle within the triangle, by its corners' weights.
+            e0, e1, d = t[1] - t[0], t[2] - t[0], q - t[0]
+            det = e0[0] * e1[1] - e0[1] * e1[0]
+            if abs(det) < 1e-12:
+                continue
+            u = (d[0] * e1[1] - d[1] * e1[0]) / det
+            v = (e0[0] * d[1] - e0[1] * d[0]) / det
+            if u < 0 or v < 0 or u + v > 1:
+                # Outside it: the nearest point on its nearest edge, if that's within a texel.
+                best = None
+                for (s0, w0), (s1, w1) in (((0, (0, 0)), (1, (1, 0))), ((1, (1, 0)), (2, (0, 1))),
+                                           ((2, (0, 1)), (0, (0, 0)))):
+                    edge = t[s1] - t[s0]
+                    k = min(max(np.dot(q - t[s0], edge) / max(np.dot(edge, edge), 1e-12), 0.0), 1.0)
+                    gap = np.hypot(*(t[s0] + edge * k - q))
+                    if best is None or gap < best[0]:
+                        best = (gap, w0[0] + (w1[0] - w0[0]) * k, w0[1] + (w1[1] - w0[1]) * k)
+                if best[0] > 1.0:
+                    continue
+                u, v = best[1], best[2]
+            colour = nearest_colour(p[0] + (p[1] - p[0]) * u + (p[2] - p[0]) * v)
+            if colour is None:
+                continue
+            rgba[y, x] = colour
+            done[y, x] = True
 while not done.all():
     total = np.zeros_like(rgba)
     count = np.zeros(done.shape, dtype=np.float32)
@@ -739,6 +806,37 @@ def read_obj(path, what):
             if sum(x * x for x in n) < 1e-12:
                 corners[j] = (p, face, t)
     return corners
+
+
+def cut_at_ground(corners):
+    """As a building stands on the map's ground, not on the foundations 0 A.D. sinks into its terrain (or, at sea, into
+    the water), it's cut at its origin (--ground): a triangle wholly below it is left out, and one partly below is cut
+    where it meets it, its new corners' places, normals and texture taken along the edges they're on."""
+    def meet(a, b):
+        (pa, na, ta), (pb, nb, tb) = a, b
+        s = pa[2] / (pa[2] - pb[2])
+        p = tuple(x + (y - x) * s for x, y in zip(pa, pb))
+        return (p[0], p[1], 0.0), tuple(x + (y - x) * s for x, y in zip(na, nb)), tuple(x + (y - x) * s for x, y in zip(ta, tb))
+
+    kept = []
+    for i in range(0, len(corners), 3):
+        tri = corners[i:i + 3]
+        if min(p[2] for p, _, _ in tri) >= 0:
+            kept += tri
+            continue
+        # Its outline above the ground, in the same turn, then laid as a fan.
+        outline = []
+        for j, a in enumerate(tri):
+            b = tri[(j + 1) % 3]
+            if a[0][2] >= 0:
+                outline.append(a)
+            if (a[0][2] >= 0) != (b[0][2] >= 0):
+                outline.append(meet(a, b))
+        for j in range(1, len(outline) - 1):
+            fan = [outline[0], outline[j], outline[j + 1]]
+            if len({c[0] for c in fan}) == 3:
+                kept += fan
+    return kept
 
 
 def rebake(corners, ratio, material, what):
@@ -938,6 +1036,9 @@ def place(builder, rel, at, depth=0):
             if target is builder:
                 break
             material, what = target.materials[key], f'{rel} ({key[0]})'
+            # Cut at the ground first, so nothing's spent on what's then cut away.
+            if OPTIONS.ground:
+                corners = cut_at_ground(corners)
             if material['transparent']:
                 builder.add(key, material, thin(corners, DECIMATE[rel], what))
             else:
@@ -1158,7 +1259,9 @@ def write_glb(builder, path):
                 'Copyright (C) 2009 Wildfire Games. '
                 'Adapted from 0 A.D. by Wildfire Games (https://www.wildfiregames.com/), '
                 'CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): '
-                'posed, put together, converted and atlased by dom111'
+                'posed, put together, converted'
+                + (', simplified, its textures baked afresh,' if DECIMATE else '')
+                + ' and atlased by dom111'
             ),
         },
         'scene': 0,
@@ -1215,35 +1318,8 @@ if DROP - DROPPED:
 if set(DECIMATE) - DECIMATED:
     fail(f'no mesh to decimate as {sorted(set(DECIMATE) - DECIMATED)}')
 if OPTIONS.ground:
-    # As a building stands on the map's ground, not on the foundations 0 A.D. sinks into its terrain (or, at sea, into
-    #  the water), it's cut at its origin: a triangle wholly below it is left out, and one partly below is cut where it
-    #  meets it, its new corners' places, normals and texture taken along the edges they're on.
-    def meet(a, b):
-        (pa, na, ta), (pb, nb, tb) = a, b
-        s = pa[2] / (pa[2] - pb[2])
-        p = tuple(x + (y - x) * s for x, y in zip(pa, pb))
-        return (p[0], p[1], 0.0), tuple(x + (y - x) * s for x, y in zip(na, nb)), tuple(x + (y - x) * s for x, y in zip(ta, tb))
-
     for key, corners in builder.prims.items():
-        kept = []
-        for i in range(0, len(corners), 3):
-            tri = corners[i:i + 3]
-            if min(p[2] for p, _, _ in tri) >= 0:
-                kept += tri
-                continue
-            # Its outline above the ground, in the same turn, then laid as a fan.
-            outline = []
-            for j, a in enumerate(tri):
-                b = tri[(j + 1) % 3]
-                if a[0][2] >= 0:
-                    outline.append(a)
-                if (a[0][2] >= 0) != (b[0][2] >= 0):
-                    outline.append(meet(a, b))
-            for j in range(1, len(outline) - 1):
-                fan = [outline[0], outline[j], outline[j + 1]]
-                if len({c[0] for c in fan}) == 3:
-                    kept += fan
-        builder.prims[key] = kept
+        builder.prims[key] = cut_at_ground(corners)
     builder.tris = sum(len(corners) for corners in builder.prims.values()) // 3
 extent, atlas_bytes = write_glb(builder, OUT)
 print(f'{os.path.basename(OUT)}: {builder.tris} tris, {os.path.getsize(OUT)} bytes ({atlas_bytes} of atlas), extent {extent}')
