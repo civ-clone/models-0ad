@@ -25,7 +25,7 @@
   "models": {
     "hoplite": {
       "file": "models/hoplite.glb",
-      "sha256": "bbaadabaf3c72c752fbb83c3da0cd0562718d8bf50a27209145160c978183c0a",
+      "sha256": "8b0aec524212b3f908c5f0a67673e90b437c32d24aed39bf1baa0cf60d75d04b",
       "extent": {
         "across": [
           -0.87,
@@ -47,7 +47,7 @@
     },
     "archer": {
       "file": "models/archer.glb",
-      "sha256": "39ebca27f77ab76f24528873db05a79f28001da7f757bfa27cf762b0171b3efe",
+      "sha256": "88aac1a97d57bf61a2b041408c93a03f6289cfb7258148f19c320b112da2f4a2",
       "extent": {
         "across": [
           -1.515,
@@ -69,7 +69,7 @@
     },
     "legionary": {
       "file": "models/legionary.glb",
-      "sha256": "0b6439001327c8a380659ad90898ef05192982389e624cc911ddadacb515b3c8",
+      "sha256": "484142f7b3876f6cf02411d3fb4bf92324ba708a86adcf9f71b906dc81a7fff1",
       "extent": {
         "across": [
           -0.925,
@@ -91,7 +91,7 @@
     },
     "pikeman": {
       "file": "models/pikeman.glb",
-      "sha256": "f59aa1f75d858299e91b7506562de00b7dba890ea0ba357507f0998436727d65",
+      "sha256": "e1a931d6c671ee33f3d41cb1e5a7d229e0fb97a28360e8a88dd4b72a931c0940",
       "extent": {
         "across": [
           -0.87,
@@ -114,7 +114,7 @@
     "horseman": {
       "file": "models/horseman.glb",
       "scale": 0.02925,
-      "sha256": "cd3d40ccadf8703fcb490ad50349582bb59e9f29edbab65474902cfa242bb8ee",
+      "sha256": "3c43bb161fbe6514bb531a670688db0ced77e8fbc2b49dd9c5db26c32dc5f3bf",
       "extent": {
         "across": [
           -1.259,
@@ -137,7 +137,7 @@
     "chariot": {
       "file": "models/chariot.glb",
       "scale": 0.02925,
-      "sha256": "d69b86080afe46de275498ebd752d94dd4e235d43612db1105b650d2e2345e85",
+      "sha256": "2be2c43e987ed10d999ffd614e851432ff6ba513378c7ff6fb33e43496c7d82e",
       "extent": {
         "across": [
           -1.903,
@@ -159,7 +159,7 @@
     },
     "elephant": {
       "file": "models/elephant.glb",
-      "sha256": "68c86e38475fdd1294f569481822c257eb5b8e8c246cd62737af040bc833481b",
+      "sha256": "49e7daffdabdbc926d639aa71022951adb3234378646a294f8d522cda838a797",
       "extent": {
         "across": [
           -2.845,
@@ -182,7 +182,7 @@
     "onager": {
       "file": "models/onager.glb",
       "scale": 0.03,
-      "sha256": "4e1dfbc16d01a092b94179f664e3c112391412dd6dcae9730a0d2c65546f1266",
+      "sha256": "c23b73f2ec3a0fa7e06dcbf2c8d1a7a535abfe67646f418171725346712a282b",
       "extent": {
         "across": [
           -3.419,
@@ -205,7 +205,7 @@
     "trader": {
       "file": "models/trader.glb",
       "scale": 0.03,
-      "sha256": "a47a8a7b71c739851b6275586bc4e774cf27b23a55a7899f967e1113c16cdf7e",
+      "sha256": "d49a8245e66705e550d33ed909afdd3306fdd28e9eefc92e68ff6f637d34ec46",
       "extent": {
         "across": [
           -1.879,
@@ -228,7 +228,7 @@
     "trireme": {
       "file": "models/trireme.glb",
       "scale": 0.0067,
-      "sha256": "f082eedb09fa4711ba0e56f4be5dafe36d672eef978ef89e1d5fbd221672f467",
+      "sha256": "2113ad87d4fca862346dfaeafa4935204dbcb0371f7f4cf467ffe28eed8e4ac5",
       "extent": {
         "across": [
           -12.35,
@@ -250,7 +250,7 @@
     },
     "pine": {
       "file": "models/pine.glb",
-      "sha256": "215fb759bfb7eb20dd5bda973913f4967c623081390fca2009888ed13c5c07e7",
+      "sha256": "f09ebeb5080efc0c0b4b907be1ab47411039ad8d8dc88e0269b41e200c0e547f",
       "extent": {
         "across": [
           -8.141,
@@ -272,7 +272,7 @@
     },
     "beech": {
       "file": "models/beech.glb",
-      "sha256": "995e4cc50c4b4710ba207510f63a1a8a9c881649933f0ac69551f0d7a28764c7",
+      "sha256": "04c2986266976793b84efff834b1d7d2a5bd8b856da13248ed3e9640171d0c84",
       "extent": {
         "across": [
           -5.321,
@@ -294,7 +294,7 @@
     },
     "teak": {
       "file": "models/teak.glb",
-      "sha256": "af829c37c988bb5293351616bf03a66ef36186348efde102108ce3987867b0cc",
+      "sha256": "d2c2462b9ae9e957b27f193c8afc60436c0236ebf97b1e31bfa244a40d56d627",
       "extent": {
         "across": [
           -12.789,
@@ -316,7 +316,7 @@
     },
     "date-palm": {
       "file": "models/date-palm.glb",
-      "sha256": "d0fa684dc386c723fb7abed4a3e27284e3037c2118bfded53a6b6accded5ef4d",
+      "sha256": "d4023bfbb3557ae284041ebb62573c040821a15b92a2541cbede36b67342ff33",
       "extent": {
         "across": [
           -6.591,
@@ -338,7 +338,7 @@
     },
     "dead-tree": {
       "file": "models/dead-tree.glb",
-      "sha256": "3b043a3017fc12c53630c9ee05482c4f081a8c73d61d445b7cff53cb31c10fa8",
+      "sha256": "c789aaf770c9eb0c2465f9cae8da7444c53abeda818fefd3f320d2bc158fb244",
       "extent": {
         "across": [
           -7.612,
@@ -360,7 +360,7 @@
     },
     "fir": {
       "file": "models/fir.glb",
-      "sha256": "a0896d5fbe769f718f1378d7c81daa123447e68bd58a55170e6484b5da566e80",
+      "sha256": "9f27f7a5f65b18205abfdc659a96114c09f86b2e5330d49f026dc8346c54de9f",
       "extent": {
         "across": [
           -4.57,
@@ -382,7 +382,7 @@
     },
     "large-oak": {
       "file": "models/large-oak.glb",
-      "sha256": "91e43e91c7a17cb524edd9c90aac1ef986ca080799291e5c99af676c4f6b3845",
+      "sha256": "4aa9a8a6ddd8cba956f66648f32884c709e85c7a58c2dd4de0e715af39537d7a",
       "extent": {
         "across": [
           -9.852,
@@ -404,7 +404,7 @@
     },
     "holm-oak": {
       "file": "models/holm-oak.glb",
-      "sha256": "72b23ad1682722796a1fa156fe19432cda7f23cf2754bf82eb94bfd81648476b",
+      "sha256": "996b5cd6c302a849379bcd7ad1daf3ac6da831d9ed00253e6e488e297c256cf4",
       "extent": {
         "across": [
           -9.356,
@@ -426,7 +426,7 @@
     },
     "tropical-tree": {
       "file": "models/tropical-tree.glb",
-      "sha256": "1afc69b641911f8982a353f0e28c76828ed587c69d95372845318e3f065f0c2c",
+      "sha256": "c640dfe410657843d7f763b1261730fbfe8a8ab61519d6938c479e53ad12824f",
       "extent": {
         "across": [
           -13.535,
@@ -448,7 +448,7 @@
     },
     "banana": {
       "file": "models/banana.glb",
-      "sha256": "28a36095abc7117f8f7a127b4f8a20ebf6d0ceffa3551d9b3d49dbc8287cdac7",
+      "sha256": "87f61240cc8eb18d417f9567246a63d5db19552c859cea31f3197116c7739ae7",
       "extent": {
         "across": [
           -4.223,
@@ -470,7 +470,7 @@
     },
     "colossus": {
       "file": "models/colossus.glb",
-      "sha256": "a4e2e1bbccce5bc5a544ba1427a9203703272e4fe88a04ae5b9a092ec5de99f2",
+      "sha256": "a9796eed6d6380d288d8e63d9b66dd561fc5c96a2c1c3cb5177b0e576b147bf8",
       "extent": {
         "across": [
           -7.572,
@@ -492,7 +492,7 @@
     },
     "lighthouse": {
       "file": "models/lighthouse.glb",
-      "sha256": "96434b547987a7f7d930a861098df40b71628e85e5ce8b289bdbe8bdfd16dd34",
+      "sha256": "0444676a8b2d187e2044034d196331647037ae1c5d691985328b37cad605c9ae",
       "extent": {
         "across": [
           -19.912,
@@ -515,7 +515,7 @@
     },
     "library": {
       "file": "models/library.glb",
-      "sha256": "b30d9fa99bd1012f177c7f03d046705d3e45f4ee908720153f2180ba3e59a9ea",
+      "sha256": "9c147193ccd87752001d9e9239d6ee64efe82a1831c782db485cc7140959393c",
       "extent": {
         "across": [
           -11.745,
@@ -543,7 +543,7 @@
     },
     "academy": {
       "file": "models/academy.glb",
-      "sha256": "cb69e5eb677ea6065e2039cfdd77cf3f783241b1f7dab01fed19555b0e663ab8",
+      "sha256": "208909f9aed98e3c95981863c8dfc352d1591bcc72b7aeed0a9b741005a29904",
       "extent": {
         "across": [
           -10.83,
@@ -565,7 +565,7 @@
     },
     "gardens": {
       "file": "models/gardens.glb",
-      "sha256": "6cf68115b07c8dd98fdd0a9d9c99182c64b94a5a6242ed9525fa61153dbeaa4b",
+      "sha256": "a172cf63b85455adf6ecf02bb8cb6ddafdbcca25edf32bcf51d87631c6dff7aa",
       "extent": {
         "across": [
           -29.377,
@@ -601,7 +601,7 @@
     },
     "oracle": {
       "file": "models/oracle.glb",
-      "sha256": "f623d948b23f31c52b0a04c1f9cece4f44ba2e6057ff7a996651054e2b6bec93",
+      "sha256": "a70be8099c291ec8e5032abe051036d9594cafafa716a5ae42ccb54d255852c4",
       "extent": {
         "across": [
           -32.032,

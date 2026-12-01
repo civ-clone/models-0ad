@@ -661,9 +661,9 @@ hi.select_set(True)
 lo.select_set(True)
 bpy.context.view_layer.objects.active = lo
 passes = []
-# Each is averaged over 16 samples a texel, so a tiled roof doesn't alias into blotches, nor a thin trim into a
-#  block of owner's colour.
-scene.cycles.samples = 16
+# Each is averaged over 64 samples a texel, so a tiled roof doesn't alias into a grid, nor a thin trim into a block
+#  of owner's colour.
+scene.cycles.samples = 64
 for socket in ('Color', 'Alpha'):
     for link in list(links):
         if link.to_node == emit:
@@ -756,9 +756,6 @@ while not done.all():
     grow = ~done & (count > 0)
     rgba[grow] = total[grow] / count[grow][:, None]
     done = done | grow
-# The owner's colour's mask, near enough all or nothing in 0 A.D., steepened again round its middle once averaged, so
-#  its lines stay lines rather than wider faint bands.
-rgba[:, :, 3] = np.clip((rgba[:, :, 3] - 0.5) * 3 + 0.5, 0, 1)
 rgba = rgba[::-1]
 with open(raw, 'wb') as f:
     f.write(np.clip(np.rint(rgba * 255), 0, 255).astype(np.uint8).tobytes())
@@ -770,7 +767,7 @@ bpy.ops.wm.obj_export(filepath=out, export_selected_objects=True, forward_axis='
 # The side of a decimated part's baked texture (--bake), and how far from its cut surface the bake looks for the
 #  original's.
 BAKE_SIZE = OPTIONS.bake
-if OPTIONS.bake != parser.get_default('bake') and not DECIMATE:
+if '--bake' in sys.argv[1:] and not DECIMATE:
     sys.exit('--bake: nothing to bake without --decimate')
 if not 16 <= BAKE_SIZE <= 1008:
     sys.exit(f'--bake {BAKE_SIZE}: from 16 to 1,008 (a side of the atlas, 1,024, less its padding)')
