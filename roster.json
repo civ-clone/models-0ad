@@ -227,7 +227,7 @@
       ]
     },
     "vegetables": {
-      "actor": "props/flora/foliagebush.xml",
+      "actor": "props/flora/bush_tempe_sm_lush.xml",
       "plants": [
         "vegetables"
       ],

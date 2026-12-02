@@ -558,20 +558,20 @@
     },
     "vegetables": {
       "file": "models/vegetables.glb",
-      "sha256": "91f899266ff1407dc83ce95671668e985f1daf029f47e8217b5cb3f4aee53ed9",
+      "sha256": "20112e6f8a07612e17b6e9ada65732582298ae18553e5ac78aa714be67ab9c2c",
       "extent": {
         "across": [
-          -1.775,
-          1.775
+          -1.41,
+          1.409
         ],
         "along": [
-          -1.658,
-          1.724
+          -1.276,
+          1.276
         ],
-        "height": 3.368
+        "height": 2.694
       },
       "from": {
-        "actor": "props/flora/foliagebush.xml",
+        "actor": "props/flora/bush_tempe_sm_lush.xml",
         "pose": [
           "none",
           0
