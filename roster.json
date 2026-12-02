@@ -186,6 +186,88 @@
       ],
       "atlas": 256
     },
+    "wheat": {
+      "actor": "props/flora/farming_wheat_harvest_b.xml",
+      "plants": [
+        "wheat"
+      ],
+      "pose": [
+        "none",
+        0
+      ]
+    },
+    "barley": {
+      "actor": "props/flora/farming_barley_harvest_b.xml",
+      "plants": [
+        "barley"
+      ],
+      "pose": [
+        "none",
+        0
+      ]
+    },
+    "millet": {
+      "actor": "props/flora/farming_millet_harvest_b.xml",
+      "plants": [
+        "millet"
+      ],
+      "pose": [
+        "none",
+        0
+      ]
+    },
+    "rice": {
+      "actor": "flora/rice_sprout.xml",
+      "plants": [
+        "rice"
+      ],
+      "pose": [
+        "none",
+        0
+      ]
+    },
+    "vegetables": {
+      "actor": "props/flora/bush_tempe_sm_lush.xml",
+      "plants": [
+        "vegetables"
+      ],
+      "pose": [
+        "none",
+        0
+      ]
+    },
+    "vines": {
+      "actor": "props/flora/bush_hedge.xml",
+      "plants": [
+        "vines"
+      ],
+      "pose": [
+        "none",
+        0
+      ]
+    },
+    "olive": {
+      "actor": "flora/trees/olive.xml",
+      "plants": [
+        "olive"
+      ],
+      "pose": [
+        "none",
+        0
+      ],
+      "atlas": 256
+    },
+    "apple": {
+      "actor": "flora/trees/apple.xml",
+      "plants": [
+        "apple"
+      ],
+      "pose": [
+        "none",
+        0
+      ],
+      "atlas": 256
+    },
     "colossus": {
       "actor": "structures/wonders/colossus_of_rhodes_covered.xml",
       "wonders": [

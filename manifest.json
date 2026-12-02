@@ -468,6 +468,182 @@
         ]
       }
     },
+    "wheat": {
+      "file": "models/wheat.glb",
+      "sha256": "395bbdd65f0fd0e8395053bef1b8c101f57d948ba0966322fd982e66e0c72925",
+      "extent": {
+        "across": [
+          -4.106,
+          2.811
+        ],
+        "along": [
+          -3.849,
+          2.971
+        ],
+        "height": 3.152
+      },
+      "from": {
+        "actor": "props/flora/farming_wheat_harvest_b.xml",
+        "pose": [
+          "none",
+          0
+        ]
+      }
+    },
+    "barley": {
+      "file": "models/barley.glb",
+      "sha256": "00e0ec6720a9cee61e74b066cab8d0edb16f152050325140570199dc1dfabf0e",
+      "extent": {
+        "across": [
+          -4.106,
+          2.811
+        ],
+        "along": [
+          -3.849,
+          2.971
+        ],
+        "height": 3.152
+      },
+      "from": {
+        "actor": "props/flora/farming_barley_harvest_b.xml",
+        "pose": [
+          "none",
+          0
+        ]
+      }
+    },
+    "millet": {
+      "file": "models/millet.glb",
+      "sha256": "389120ac75ac8b62598979b212fadddf722bca57dd917feff5b200fdcbf79f1d",
+      "extent": {
+        "across": [
+          -4.106,
+          2.811
+        ],
+        "along": [
+          -3.849,
+          2.971
+        ],
+        "height": 3.152
+      },
+      "from": {
+        "actor": "props/flora/farming_millet_harvest_b.xml",
+        "pose": [
+          "none",
+          0
+        ]
+      }
+    },
+    "rice": {
+      "file": "models/rice.glb",
+      "sha256": "6a282301681b9009b6c731f2d446942f96817a237f5771ccbaef2ea0d5027d29",
+      "extent": {
+        "across": [
+          -0.763,
+          0.763
+        ],
+        "along": [
+          -0.763,
+          0.763
+        ],
+        "height": 1.912
+      },
+      "from": {
+        "actor": "flora/rice_sprout.xml",
+        "pose": [
+          "none",
+          0
+        ]
+      }
+    },
+    "vegetables": {
+      "file": "models/vegetables.glb",
+      "sha256": "20112e6f8a07612e17b6e9ada65732582298ae18553e5ac78aa714be67ab9c2c",
+      "extent": {
+        "across": [
+          -1.41,
+          1.409
+        ],
+        "along": [
+          -1.276,
+          1.276
+        ],
+        "height": 2.694
+      },
+      "from": {
+        "actor": "props/flora/bush_tempe_sm_lush.xml",
+        "pose": [
+          "none",
+          0
+        ]
+      }
+    },
+    "vines": {
+      "file": "models/vines.glb",
+      "sha256": "547b316fd2a5e4257c90671ba33609ef9d04e22fe7dfd74f36a39fa45206997b",
+      "extent": {
+        "across": [
+          -3.38,
+          3.412
+        ],
+        "along": [
+          -3.342,
+          3.45
+        ],
+        "height": 3.387
+      },
+      "from": {
+        "actor": "props/flora/bush_hedge.xml",
+        "pose": [
+          "none",
+          0
+        ]
+      }
+    },
+    "olive": {
+      "file": "models/olive.glb",
+      "sha256": "c7bd9ad7d0c6f5a4d9fbfd8bcfde60005c2e709e83b4af6b08d455c02ca35f92",
+      "extent": {
+        "across": [
+          -6.812,
+          6.32
+        ],
+        "along": [
+          -6.714,
+          6.704
+        ],
+        "height": 12.019
+      },
+      "from": {
+        "actor": "flora/trees/olive.xml",
+        "pose": [
+          "none",
+          0
+        ]
+      }
+    },
+    "apple": {
+      "file": "models/apple.glb",
+      "sha256": "f1c2e3f422963993d99285aa449f0f28d8e42b201ccdc00f3777bb8c94d35b10",
+      "extent": {
+        "across": [
+          -7.264,
+          7.156
+        ],
+        "along": [
+          -8.692,
+          6.298
+        ],
+        "height": 13.58
+      },
+      "from": {
+        "actor": "flora/trees/apple.xml",
+        "pose": [
+          "none",
+          0
+        ]
+      }
+    },
     "colossus": {
       "file": "models/colossus.glb",
       "sha256": "cf0c324b454242417ea21d49df364723db746aeb096aaf951fff711959735219",
@@ -656,7 +832,15 @@
       "broadleaf": "large-oak",
       "oak": "holm-oak",
       "tropical": "tropical-tree",
-      "banana": "banana"
+      "banana": "banana",
+      "wheat": "wheat",
+      "barley": "barley",
+      "millet": "millet",
+      "rice": "rice",
+      "vegetables": "vegetables",
+      "vines": "vines",
+      "olive": "olive",
+      "apple": "apple"
     },
     "wonder": {
       "Colossus": "colossus",
