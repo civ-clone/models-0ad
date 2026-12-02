@@ -1,6 +1,6 @@
 # models-0ad
 
-Units, trees and Wonders for [civ.one](https://civ.one)'s 3D map, converted from [0 A.D.](https://play0ad.com/)'s art by
+Units, trees, crops and Wonders for [civ.one](https://civ.one)'s 3D map, converted from [0 A.D.](https://play0ad.com/)'s art by
 [Wildfire Games](https://www.wildfiregames.com/), under
 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
@@ -8,7 +8,10 @@ Units, trees and Wonders for [civ.one](https://civ.one)'s 3D map, converted from
 Roman era. So this set covers the early units, and the 3D map draws the rest with its own figures, or with other
 sets. Its trees are as finely made, and few-sided enough to stand by the thousand in a forest: a pine and a fir; a
 large oak, a holm oak and a beech, drawn as the map's birch; a teak, a tropical tree, a date palm and a banana; and a
-dead tree. And it draws six of the ancient Wonders from 0 A.D.'s own: the Colossus of Rhodes, the Pharos (the
+dead tree. Its crops stand on the map's irrigated fields, each its own kind of plant, cheap enough to stand by the
+hundred: wheat, barley and millet (crossed cards of stalks, 12 triangles each), rice shoots, a row of vegetables, a vine
+row (0 A.D.'s hedge, which reads as a trained vine from above), and olive and apple trees for groves and orchards. And
+it draws six of the ancient Wonders from 0 A.D.'s own: the Colossus of Rhodes, the Pharos (the
 Lighthouse), the Ptolemies' library (the Great Library), the Han imperial academy (Sun Tzu's War Academy), the
 Achaemenids' Hanging Gardens of Babylon and the Seleucids' temple of Apollo (the Oracle).
 
@@ -33,7 +36,9 @@ Achaemenids' Hanging Gardens of Babylon and the Seleucids' temple of Apollo (the
     (the Colossus at the waterline, its pedestal's foot), and is no more than the map draws of one: 12,000 triangles,
     2 MB, and atlases 1,024 wide;
   - which plants each model draws (`names.plant`), by the 3D map's kinds of plant: here the trees, `conifer`, `fir`,
-    `broadleaf`, `oak`, `birch`, `tropical`, `palm`, `banana` and `deadTree`, or a kind on a terrain of its own, as
+    `broadleaf`, `oak`, `birch`, `tropical`, `palm`, `banana` and `deadTree`; the crops, `wheat`, `barley`, `millet`,
+    `rice`, `vegetables`, `vines`, `olive` and `apple`, laid on fields as the map lays its own; or a kind on a terrain
+    of its own, as
     `Jungle:broadleaf`, which is meant to be looked up first. Where a set has no model for a kind, the map draws its
     base kind's (a fir's is a conifer's, an oak's and a birch's a broadleaf's). A tree is meant to be drawn as tall as
     the map's own trees of its kind, by its height over its origin (`extent.height`), not at the set's scale. A tree
@@ -98,8 +103,10 @@ atlases differently, though their pixels are the same.
   (`none`).
 - **Axes:** it turns each file's up axis to glTF's.
 - **Atlas:** it packs each part's base texture into the atlas, halved till no side is over 128 px (256 for the trees,
-  whose leaves are cut out of theirs, and thin out when halved further). A texture's coordinates are stopped at its
-  edge: the beech's, the large oak's and the tropical tree's leaves reach past theirs, so less of their textures show on
+  whose leaves are cut out of theirs, and thin out when halved further; the crops' cards stay at 128, as they're drawn
+  small). A texture's coordinates are stopped at its
+  edge: the beech's, the large oak's and the tropical tree's leaves reach past theirs, as does the apple tree's
+  texture, so less of their textures show on
   them than in 0 A.D. (#8). Each part has 8 px of its own edges round it, and the rest of the atlas is the parts' mean
   colour, so the smaller copies a far-off map is drawn with don't darken their edges.
 - **Ground:** a Wonder is cut at its origin (`--ground`), where 0 A.D. sinks its foundations into its terrain.
