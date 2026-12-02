@@ -73,6 +73,10 @@ def unfiltered(data, width, height):
         kind, row = data[y * (stride + 1)], bytearray(data[y * (stride + 1) + 1 : (y + 1) * (stride + 1)])
         if kind > 4:
             raise Bad(f'a PNG row has filter {kind}, which PNG hasn\'t')
+        if kind == 0:  # (no filter: as it is)
+            out += row
+            prev = row
+            continue
         for i in range(stride):
             a = row[i - 4] if i >= 4 else 0
             b, c = prev[i], (prev[i - 4] if i >= 4 else 0)
