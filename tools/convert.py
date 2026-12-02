@@ -1079,7 +1079,7 @@ def place(builder, rel, at, depth=0):
         if prop in DROP:
             DROPPED.add(prop)
             continue
-        if attach == 'root' or dae is None:
+        if attach == 'root':
             where = at
         else:
             node = dae.node_named('prop-' + attach)
@@ -1348,6 +1348,5 @@ if set(DECIMATE) - DECIMATED:
 if OPTIONS.ground:
     for key, corners in builder.prims.items():
         builder.prims[key] = cut_at_ground(corners)
-    builder.tris = sum(len(corners) for corners in builder.prims.values()) // 3
 extent, atlas_bytes = write_glb(builder, OUT)
 print(f'{os.path.basename(OUT)}: {builder.written} tris, {os.path.getsize(OUT)} bytes ({atlas_bytes} of atlas), extent {extent}')

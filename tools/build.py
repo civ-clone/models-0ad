@@ -96,7 +96,10 @@ def atlas_of(entry):
 
 
 def drop_of(entry):
-    return sorted(entry.get('drop', []))
+    drop = entry.get('drop', [])
+    if len(set(drop)) != len(drop):
+        sys.exit(f'a drop names an actor twice: {sorted(drop)}')
+    return sorted(drop)
 
 
 def turn_of(entry):

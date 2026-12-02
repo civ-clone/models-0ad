@@ -71,6 +71,8 @@ def unfiltered(data, width, height):
     stride, out, prev = width * 4, bytearray(), bytearray(width * 4)
     for y in range(height):
         kind, row = data[y * (stride + 1)], bytearray(data[y * (stride + 1) + 1 : (y + 1) * (stride + 1)])
+        if kind > 4:
+            raise Bad(f'a PNG row has filter {kind}, which PNG hasn\'t')
         for i in range(stride):
             a = row[i - 4] if i >= 4 else 0
             b, c = prev[i], (prev[i - 4] if i >= 4 else 0)
@@ -170,6 +172,7 @@ def check_glb(name, path, model):
     if not primitives:
         raise Bad(f'{name}: nothing to draw')
     measured = {'triangles': 0, 'widest': 0}
+    image_masked = []  # each image's texels its alpha marks for the owner's colour
     for image in gltf.get('images', []):
         view = in_range(name, 'image buffer view', image.get('bufferView'), views)
         png = binary[view.get('byteOffset', 0) : view.get('byteOffset', 0) + view['byteLength']]
@@ -199,13 +202,18 @@ def check_glb(name, path, model):
             raise Bad(f'{name}: an image\'s pixels can\'t be read: {error}')
         if len(pixels) != height * (width * 4 + 1):
             raise Bad(f'{name}: an image hasn\'t all its pixels')
-        measured['masked'] = measured.get('masked', 0) + masked(unfiltered(pixels, width, height))
+        image_masked.append(masked(unfiltered(pixels, width, height)))
     for texture in gltf.get('textures', []):
         in_range(name, 'texture image', texture.get('source'), gltf.get('images', []))
         in_range(name, 'texture sampler', texture.get('sampler'), gltf.get('samplers', []))
+    measured['masked'] = 0  # (only an owner-coloured material's image: a see-through one's alpha is its leaves')
     for material in gltf.get('materials', []):
         texture = material.get('pbrMetallicRoughness', {}).get('baseColorTexture', {}).get('index')
         in_range(name, 'material texture', texture, gltf.get('textures', []))
+        if material.get('extras', {}).get('playerColour') and texture is not None:
+            source = gltf['textures'][texture].get('source')
+            if isinstance(source, int) and 0 <= source < len(image_masked):
+                measured['masked'] += image_masked[source]
 
     reach = [[math.inf] * 3, [-math.inf] * 3]
     for primitive in primitives:
@@ -294,7 +302,7 @@ for name, entry in roster['models'].items():
         problem(f'{name}: in roster.json, not in manifest.json')
         continue
     pose = entry.get('pose', ['Idle', 0])
-    drop = sorted(entry.get('drop', []))
+    drop = sorted(set(entry.get('drop', [])))  # (a duplicate's reported as such below, not as built otherwise)
     turn = entry.get('turn', 0)
     decimate = {actor: float(ratio) for actor, ratio in sorted(entry.get('decimate', {}).items())}
     bake = entry.get('bake', 496) if decimate else None
