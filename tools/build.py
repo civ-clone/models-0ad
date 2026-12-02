@@ -189,7 +189,7 @@ manifest = {
     'schema': 1,
     'kind': 'models',
     'id': '0ad-ancient',
-    'name': '0 A.D.: ancient units',
+    'name': '0 A.D.: ancient units and Wonders',
     'source': 'hosted',
     # As it's shown wherever the set is: the credit CC BY-SA asks for.
     'licence': {
@@ -198,7 +198,7 @@ manifest = {
             'Copyright (C) 2009 Wildfire Games. '
             'Adapted from 0 A.D. by Wildfire Games (https://www.wildfiregames.com/), '
             'CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): '
-            'posed, put together, converted and atlased by dom111, and some simplified, their textures baked afresh.'
+            'posed, put together, turned, cut at the ground, converted and atlased by dom111, and some simplified, their textures baked afresh.'
         ),
     },
     'credits': [

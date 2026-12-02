@@ -941,6 +941,7 @@ class Builder:
         self.prims = {}
         self.materials = {}
         self.tris = 0
+        self.written = 0  # the triangles the file has, as written
 
     def add(self, key, material, corners_world):
         if not corners_world:
@@ -1066,9 +1067,14 @@ def place(builder, rel, at, depth=0):
                 # Its own texture, for this placing of it alone.
                 baked = (f'{key[0]} baked for {rel} #{builder.placed}',) + key[1:]
                 builder.add(baked, {**material, 'image': image}, cut)
+    if dae is None and a['props']:  # 0 A.D. builds an actor with no mesh as a dummy, which carries no props
+        if REPORT:
+            print('  ' * depth + f'  ! no mesh, so none of its {len(a["props"])} props')
+        return
     for attach, prop in a['props']:
-        # 0 A.D. never draws a prop at `projectile`: it's what the unit shoots, launched from there.
-        if attach == 'projectile':
+        # 0 A.D. never draws a prop at `projectile`: it's what the unit shoots, launched from there. Nor one at
+        #  `loaded-*`, the ammunition it holds ready, shown only as it shoots (ObjectEntry.cpp's AddAmmoProp).
+        if attach == 'projectile' or attach.startswith('loaded-'):
             continue
         if prop in DROP:
             DROPPED.add(prop)
@@ -1218,6 +1224,7 @@ def write_glb(builder, path):
                 ids.append(index[key])
         # A triangle whose corners are merged into fewer than three, being too small to see, is left out.
         ids = [i for tri in zip(ids[0::3], ids[1::3], ids[2::3]) if len(set(tri)) == 3 for i in tri]
+        builder.written += len(ids) // 3
         # As stored: their bounds as the file's.
         pos = [struct.unpack('<3f', struct.pack('<3f', *p)) for p in pos]
         for p in pos:
@@ -1295,7 +1302,7 @@ def write_glb(builder, path):
                     'source': OPTIONS.source,
                     'converter': CONVERTER,
                     **({'drop': sorted(DROP)} if DROP else {}),
-                    **({'turn': OPTIONS.turn} if OPTIONS.turn else {}),
+                    **({'turn': int(OPTIONS.turn) if float(OPTIONS.turn).is_integer() else OPTIONS.turn} if OPTIONS.turn else {}),
                     **({'decimate': dict(sorted(DECIMATE.items())), 'bake': BAKE_SIZE, 'blender': BLENDER}
                        if DECIMATE else {}),
                     **({'ground': True} if OPTIONS.ground else {}),
@@ -1343,4 +1350,4 @@ if OPTIONS.ground:
         builder.prims[key] = cut_at_ground(corners)
     builder.tris = sum(len(corners) for corners in builder.prims.values()) // 3
 extent, atlas_bytes = write_glb(builder, OUT)
-print(f'{os.path.basename(OUT)}: {builder.tris} tris, {os.path.getsize(OUT)} bytes ({atlas_bytes} of atlas), extent {extent}')
+print(f'{os.path.basename(OUT)}: {builder.written} tris, {os.path.getsize(OUT)} bytes ({atlas_bytes} of atlas), extent {extent}')
