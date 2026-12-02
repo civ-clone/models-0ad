@@ -57,8 +57,10 @@ Achaemenids' Hanging Gardens of Babylon and the Seleucids' temple of Apollo (the
   The converter puts an actor's props together as 0 A.D. does: a variant's props replace those on the points it names,
   and a point can hold any number of them. So the horsemen's, the chariot's and the trader's horses have their manes,
   the trader's its blanket, the trireme its sails, and the teak its leaves. As in 0 A.D., what a unit shoots (a prop at
-  `projectile`) isn't drawn on it. A Wonder is cut at the ground, where 0 A.D. sinks its foundations into its
-  terrain.
+  `projectile`) isn't drawn on it, nor the ammunition it holds ready (at `loaded-*`), and an actor with no mesh carries
+  no props. A Wonder is cut at the ground, where 0 A.D. sinks its foundations into its terrain. `check.py` holds a
+  Wonder to its owner's-colour mask (in its atlas's alpha) and, where it's much deeper than wide, to lying with its long
+  side across.
 
   The set no longer draws `Warrior`, `Settlers`, `Knight`, `Explorer` or `Sail`. civ.one draws those with the models
   in [models-realistic-cc0](https://github.com/civ-clone/models-realistic-cc0), which fit Civilization's units better

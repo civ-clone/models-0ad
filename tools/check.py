@@ -23,7 +23,9 @@
   terrain of its own) and each Wonder (by the engine's name for it), and no file in models/ is left over.
 - A Wonder's model is no more than the map draws of one: WONDER_TRIANGLES triangles, WONDER_BYTES bytes and atlases
   WONDER_ATLAS wide. It's cut at the ground (`--ground`), so it stands on its origin with nothing below it, as one at
-  sea (the Colossus, Magellan's and Darwin's) does at the waterline. It keeps its owner's colour, as the map tints it.
+  sea (the Colossus, Magellan's and Darwin's) does at the waterline. It keeps its owner's colour, as the map tints it
+  (extras.playerColour, and its mask in the atlas's alpha), and one much deeper than it is wide lies with its long side
+  across, as the map lays it.
 """
 import hashlib
 import json
@@ -62,6 +64,40 @@ def in_range(name, what, index, items):
     if not isinstance(index, int) or not 0 <= index < len(items):
         raise Bad(f'{name}: {what} {index!r} is out of range')
     return items[index]
+
+
+def unfiltered(data, width, height):
+    """An 8-bit RGBA PNG's rows, its filters undone (PNG's five), as bytes."""
+    stride, out, prev = width * 4, bytearray(), bytearray(width * 4)
+    for y in range(height):
+        kind, row = data[y * (stride + 1)], bytearray(data[y * (stride + 1) + 1 : (y + 1) * (stride + 1)])
+        if kind > 4:
+            raise Bad(f'a PNG row has filter {kind}, which PNG hasn\'t')
+        if kind == 0:  # (no filter: as it is)
+            out += row
+            prev = row
+            continue
+        for i in range(stride):
+            a = row[i - 4] if i >= 4 else 0
+            b, c = prev[i], (prev[i - 4] if i >= 4 else 0)
+            if kind == 1:
+                row[i] = (row[i] + a) & 255
+            elif kind == 2:
+                row[i] = (row[i] + b) & 255
+            elif kind == 3:
+                row[i] = (row[i] + (a + b) // 2) & 255
+            elif kind == 4:
+                p_ = a + b - c
+                pa, pb, pc = abs(p_ - a), abs(p_ - b), abs(p_ - c)
+                row[i] = (row[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        out += row
+        prev = row
+    return bytes(out)
+
+
+def masked(rgba):
+    """How many texels an RGBA image's alpha marks for the owner's colour (under 255)."""
+    return sum(1 for v in rgba[3::4] if v < 255)
 
 
 def check_glb(name, path, model):
@@ -140,6 +176,7 @@ def check_glb(name, path, model):
     if not primitives:
         raise Bad(f'{name}: nothing to draw')
     measured = {'triangles': 0, 'widest': 0}
+    image_masked = []  # each image's texels its alpha marks for the owner's colour
     for image in gltf.get('images', []):
         view = in_range(name, 'image buffer view', image.get('bufferView'), views)
         png = binary[view.get('byteOffset', 0) : view.get('byteOffset', 0) + view['byteLength']]
@@ -169,12 +206,18 @@ def check_glb(name, path, model):
             raise Bad(f'{name}: an image\'s pixels can\'t be read: {error}')
         if len(pixels) != height * (width * 4 + 1):
             raise Bad(f'{name}: an image hasn\'t all its pixels')
+        image_masked.append(masked(unfiltered(pixels, width, height)))
     for texture in gltf.get('textures', []):
         in_range(name, 'texture image', texture.get('source'), gltf.get('images', []))
         in_range(name, 'texture sampler', texture.get('sampler'), gltf.get('samplers', []))
+    measured['masked'] = 0  # (only an owner-coloured material's image: a see-through one's alpha is its leaves')
     for material in gltf.get('materials', []):
         texture = material.get('pbrMetallicRoughness', {}).get('baseColorTexture', {}).get('index')
         in_range(name, 'material texture', texture, gltf.get('textures', []))
+        if material.get('extras', {}).get('playerColour') and texture is not None:
+            source = gltf['textures'][texture].get('source')
+            if isinstance(source, int) and 0 <= source < len(image_masked):
+                measured['masked'] += image_masked[source]
 
     reach = [[math.inf] * 3, [-math.inf] * 3]
     for primitive in primitives:
@@ -222,6 +265,7 @@ def check_glb(name, path, model):
     if extent != model.get('extent'):
         problem(f'{name}: extent {model.get("extent")} in the manifest, {extent} in the file')
     measured['lowest'] = reach[0][1]
+    measured['extent'] = reached
     return gltf, measured
 
 
@@ -262,7 +306,7 @@ for name, entry in roster['models'].items():
         problem(f'{name}: in roster.json, not in manifest.json')
         continue
     pose = entry.get('pose', ['Idle', 0])
-    drop = sorted(entry.get('drop', []))
+    drop = sorted(set(entry.get('drop', [])))  # (a duplicate's reported as such below, not as built otherwise)
     turn = entry.get('turn', 0)
     decimate = {actor: float(ratio) for actor, ratio in sorted(entry.get('decimate', {}).items())}
     bake = entry.get('bake', 496) if decimate else None
@@ -320,8 +364,16 @@ for name, entry in roster['models'].items():
             problem(f'{name}: a Wonder stands on its origin (at sea, at the waterline), with nothing below it, '
                     f'not {measured["lowest"]:+.3f} from it')
         # As the map tints a Wonder by its owner, as 0 A.D. does.
-        if not any(m.get('extras', {}).get('playerColour') for m in gltf.get('materials', [])):
-            problem(f'{name}: a Wonder keeps its owner\'s colour (extras.playerColour), as the map tints it')
+        if not any(m.get('extras', {}).get('playerColour') for m in gltf.get('materials', [])) or \
+                not measured.get('masked'):
+            problem(f'{name}: a Wonder keeps its owner\'s colour (extras.playerColour, and its mask in the atlas\'s '
+                    'alpha), as the map tints it')
+        # As the map lays a Wonder: one much deeper than it is wide lies with its long side across.
+        across = measured['extent']['across'][1] - measured['extent']['across'][0]
+        along = measured['extent']['along'][1] - measured['extent']['along'][0]
+        if along > 1.5 * across:
+            problem(f'{name}: {along:.1f} deep and {across:.1f} wide: a Wonder much deeper than it is wide lies with '
+                    'its long side across (turn it)')
 
 for name in models:
     if name not in roster['models']:
@@ -334,6 +386,8 @@ drawn_by = {}
 grown_by = {}
 raised_by = {}
 for name, entry in roster['models'].items():
+    if len(set(entry.get('drop', []))) != len(entry.get('drop', [])):
+        problem(f'{name}: drop names an actor twice')
     if not entry.get('units') and not entry.get('plants') and not entry.get('wonders'):
         problem(f'{name}: draws no unit, plant or Wonder in roster.json')
     for unit in entry.get('units', []):

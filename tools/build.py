@@ -96,7 +96,10 @@ def atlas_of(entry):
 
 
 def drop_of(entry):
-    return sorted(entry.get('drop', []))
+    drop = entry.get('drop', [])
+    if len(set(drop)) != len(drop):
+        sys.exit(f'a drop names an actor twice: {sorted(drop)}')
+    return sorted(drop)
 
 
 def turn_of(entry):
@@ -189,7 +192,7 @@ manifest = {
     'schema': 1,
     'kind': 'models',
     'id': '0ad-ancient',
-    'name': '0 A.D.: ancient units',
+    'name': '0 A.D.: ancient units and Wonders',
     'source': 'hosted',
     # As it's shown wherever the set is: the credit CC BY-SA asks for.
     'licence': {
@@ -198,7 +201,7 @@ manifest = {
             'Copyright (C) 2009 Wildfire Games. '
             'Adapted from 0 A.D. by Wildfire Games (https://www.wildfiregames.com/), '
             'CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): '
-            'posed, put together, converted and atlased by dom111, and some simplified, their textures baked afresh.'
+            'posed, put together, converted and atlased by dom111, some turned and cut at the ground, and some simplified, their textures baked afresh.'
         ),
     },
     'credits': [
