@@ -1,6 +1,6 @@
 # models-0ad
 
-Units, trees, crops and Wonders for [civ.one](https://civ.one)'s 3D map, converted from [0 A.D.](https://play0ad.com/)'s
+Units, trees, crops, Wonders and buildings for [civ.one](https://civ.one)'s 3D map, converted from [0 A.D.](https://play0ad.com/)'s
 art by [Wildfire Games](https://www.wildfiregames.com/), under
 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
@@ -16,7 +16,10 @@ barley and millet (crossed cards of stalks, 12 triangles each), rice shoots, veg
 standing in for them), vines (its hedge, which reads as a trained vine row from above), and olive and apple trees for
 groves and orchards. And it draws six of the ancient Wonders from 0 A.D.'s own: the Colossus of Rhodes, the Pharos (the
 Lighthouse), the Ptolemies' library (the Great Library), the Han imperial academy (Sun Tzu's War Academy), the
-Achaemenids' Hanging Gardens of Babylon and the Seleucids' temple of Apollo (the Oracle).
+Achaemenids' Hanging Gardens of Babylon and the Seleucids' temple of Apollo (the Oracle). And it draws the two city
+buildings of civ.one's Three Kingdoms scenario from 0 A.D.'s Han: the Beacon Tower (its defence tower, a lookout under
+tiled roofs on a base of rammed earth) and the Ancestral Shrine (its temple, a hall on a stone platform, without its
+lanterns and cauldron).
 
 ## What's here
 
@@ -38,6 +41,12 @@ Achaemenids' Hanging Gardens of Babylon and the Seleucids' temple of Apollo (the
     stands on its origin with nothing below it, cut at the ground where 0 A.D. sinks its foundations into the terrain
     (the Colossus at the waterline, its pedestal's foot), and is no more than the map draws of one: 12,000 triangles,
     2 MB, and atlases 1,024 wide;
+  - which of a game's plugin's city buildings each model draws (`names.building`, by the engine's names for them, as
+    `BeaconTower`), one model each, drawing nothing else, laid among a city's houses in place of the landmark the
+    plugin draws it like, fitted to that site by its box: still, with no owner's colour (its atlas is solid, and no
+    material asks for one), standing on the middle of its footprint (to within a twentieth of its box, which `check.py` holds it to), cut at
+    the ground, and no more than the map asks
+    of one: 4,000 triangles, 1 MB and one atlas, 512 wide;
   - which plants each model draws (`names.plant`), by the 3D map's kinds of plant: here the trees, `conifer`, `fir`,
     `broadleaf`, `oak`, `birch`, `tropical`, `palm`, `banana` and `deadTree`; the crops, `wheat`, `barley`, `millet`,
     `rice`, `vegetables`, `vines`, `olive` and `apple`, laid on fields as the map lays its own; or a kind on a terrain
@@ -53,7 +62,9 @@ Achaemenids' Hanging Gardens of Babylon and the Seleucids' temple of Apollo (the
   - the unit types it draws, each by one model, and the plants, each by one model;
   - a scale where it isn't the set's own, a pose where it isn't the first frame of its idle animation, and the
     largest a texture may be in its atlas (`atlas`) where it isn't the roster's;
-  - the Wonders it draws (`wonders`), the props left off (`drop`: the library's date palms and the temple of Apollo's
+  - the city buildings it draws (`buildings`, by the engine's names for them), each drawing nothing else;
+  - the Wonders it draws (`wonders`), the props left off (`drop`: the Ancestral Shrine's lanterns and cauldron, see-through and a second atlas, where a
+    building has one; the library's date palms and the temple of Apollo's
     cypresses and grass, as the map grows its own plants round a Wonder; to fit the map's 12,000 triangles, the
     temple's cult statue and reliefs, and a log in the Hanging Gardens), how far it's turned about up (`turn`: the
     Lighthouse and the temple, their long sides laid across their sites), and the actors whose own meshes are cut
@@ -108,11 +119,16 @@ atlases differently, though their pixels are the same.
 - **Axes:** it turns each file's up axis to glTF's.
 - **Atlas:** it packs each part's base texture into the atlas, halved till no side is over 128 px (256 for the trees,
   whose leaves are cut out of theirs, and thin out when halved further; the crops' cards stay at 128, as they're drawn
-  small). A texture's coordinates are stopped at its edge: the beech's, the large oak's, the tropical tree's and the
+  small; 256 for the two buildings, and 256 or 512 for most of the Wonders, as the roster says, `atlas`). A texture's coordinates are stopped at its edge: the beech's, the large oak's, the tropical tree's and the
   apple tree's leaves reach past theirs, so less of their textures show on them than in 0 A.D. (#8). Each part has 8 px
   of its own edges round it, and the rest of the atlas is the parts' mean colour, so the smaller copies a far-off map is
   drawn with don't darken their edges.
-- **Ground:** a Wonder is cut at its origin (`--ground`), where 0 A.D. sinks its foundations into its terrain.
+- **Ground:** a Wonder or a building is cut at its origin (`--ground`), where 0 A.D. sinks its foundations into its
+  terrain.
+- **No owner's colour** (`build.py`, after the converter, for a building): the map draws a building in no owner's
+  colour, so the mask in its atlas's alpha is made solid, each texel showing the colour 0 A.D. paints under its
+  player's, and its material doesn't ask for the colour. The file says so (`extras.unowned`), and its copyright that
+  it's been taken off. `convert.py` isn't changed for it, so the other models are as they were.
 - **Decimation** (`--decimate ACTOR=RATIO`, only where the roster says): the actor's own meshes are cut down, after
   the ground cut. A solid part is collapsed by Blender to about RATIO of its triangles, unwrapped afresh and its
   texture baked from the original onto a texture of its own, 496 px square or as the roster says (`bake`: 640 for the
