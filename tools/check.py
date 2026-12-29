@@ -28,7 +28,8 @@
   across, as the map lays it.
 - A building's model (a game's plugin's city building, by the engine's name for it, never one the map draws as a
   landmark itself) draws nothing else, and is no more than the map asks of one: BUILDING_TRIANGLES triangles,
-  BUILDING_BYTES bytes and one atlas, BUILDING_ATLAS wide. It's cut at the ground as a Wonder is, and has no owner's
+  BUILDING_BYTES bytes and one atlas, BUILDING_ATLAS wide. It's cut at the ground as a Wonder is, stands on the middle of its footprint (its origin within
+  a twentieth of its box's width and depth of its box's middle), and has no owner's
   colour, as the map draws none on it: no material asks for it, and its atlas is solid (`extras.unowned`).
 """
 import hashlib
@@ -49,6 +50,10 @@ WONDER_ATLAS = 1024
 BUILDING_TRIANGLES = 4_000
 BUILDING_BYTES = 1_000_000
 BUILDING_ATLAS = 512
+# The names every object has, which the 3D map keeps nothing by (a building's is looked up among its names).
+EVERY_OBJECTS = {
+    'constructor', 'hasOwnProperty', 'isPrototypeOf', 'propertyIsEnumerable', 'toLocaleString', 'toString', 'valueOf',
+}
 # The buildings the 3D map draws as landmarks by code of its own, which a set's model can't take the place of.
 LANDMARKS = {
     'Palace', 'Temple', 'Marketplace', 'Factory', 'Library', 'Colosseum', 'Cathedral', 'Granary', 'University',
@@ -401,6 +406,12 @@ for name, entry in roster['models'].items():
         if abs(measured['lowest']) > 0.001:
             problem(f'{name}: a building stands on its origin, with nothing below it, not '
                     f'{measured["lowest"]:+.3f} from it')
+        # As the map lays it by its box's middle: its origin there, to within a twentieth of its box each way.
+        for way in ('across', 'along'):
+            low, high = measured['extent'][way]
+            if abs(low + high) / 2 > 0.05 * (high - low):
+                problem(f'{name}: a building stands on the middle of its footprint, not {-(low + high) / 2:+.3f} '
+                        f'{way} from it')
         # As the map draws no owner's colour on a building: none asked for, and no mask left in its atlas.
         if any(m.get('extras', {}).get('playerColour') for m in gltf.get('materials', [])) or \
                 any(m.get('alphaMode', 'OPAQUE') != 'OPAQUE' for m in gltf.get('materials', [])) or \
@@ -427,7 +438,7 @@ for name, entry in roster['models'].items():
     if entry.get('buildings') and any(entry.get(kind) for kind in ('units', 'plants', 'wonders')):
         problem(f'{name}: draws a building, so nothing of another kind')
     for building in entry.get('buildings', []):
-        if not re.fullmatch(r'[A-Za-z]+', building) or building in LANDMARKS:
+        if not re.fullmatch(r'[A-Za-z]+', building) or building in LANDMARKS or building in EVERY_OBJECTS:
             problem(f'building {building}: not a plugin\'s city building by the engine\'s name for it')
         if building in built_by:
             problem(f'building {building}: drawn by both {built_by[building]} and {name} in roster.json')
@@ -460,6 +471,9 @@ if plants != grown_by:
 wonders = manifest.get('names', {}).get('wonder', {})
 if wonders != raised_by or ('wonder' in manifest.get('names', {}) and not raised_by):
     problem(f'manifest draws Wonders {wonders}, roster says {raised_by}')
+buildings = manifest.get('names', {}).get('building', {})
+if buildings != built_by or ('building' in manifest.get('names', {}) and not built_by):
+    problem(f'manifest draws buildings {buildings}, roster says {built_by}')
 
 folder = os.path.join(ROOT, 'models')
 files = {os.path.join('models', f) for f in os.listdir(folder)} if os.path.isdir(folder) else set()
@@ -469,10 +483,6 @@ for left in sorted(files - {model.get('file') for model in models.values()}):
 if problems:
     print('\n'.join(problems))
     sys.exit(1)
-
-buildings = manifest.get('names', {}).get('building', {})
-if buildings != built_by or ('building' in manifest.get('names', {}) and not built_by):
-    problem(f'manifest draws buildings {buildings}, roster says {built_by}')
 
 print(
     f'ok: {len(models)} models, {len(units)} unit types, {len(plants)} plants, {len(wonders)} Wonders, '

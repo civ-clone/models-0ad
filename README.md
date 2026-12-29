@@ -44,7 +44,8 @@ lanterns and cauldron).
   - which of a game's plugin's city buildings each model draws (`names.building`, by the engine's names for them, as
     `BeaconTower`), one model each, drawing nothing else, laid among a city's houses in place of the landmark the
     plugin draws it like, fitted to that site by its box: still, with no owner's colour (its atlas is solid, and no
-    material asks for one), standing on the middle of its footprint, cut at the ground, and no more than the map asks
+    material asks for one), standing on the middle of its footprint (to within a twentieth of its box, which `check.py` holds it to), cut at
+    the ground, and no more than the map asks
     of one: 4,000 triangles, 1 MB and one atlas, 512 wide;
   - which plants each model draws (`names.plant`), by the 3D map's kinds of plant: here the trees, `conifer`, `fir`,
     `broadleaf`, `oak`, `birch`, `tropical`, `palm`, `banana` and `deadTree`; the crops, `wheat`, `barley`, `millet`,
@@ -62,7 +63,8 @@ lanterns and cauldron).
   - a scale where it isn't the set's own, a pose where it isn't the first frame of its idle animation, and the
     largest a texture may be in its atlas (`atlas`) where it isn't the roster's;
   - the city buildings it draws (`buildings`, by the engine's names for them), each drawing nothing else;
-  - the Wonders it draws (`wonders`), the props left off (`drop`: the library's date palms and the temple of Apollo's
+  - the Wonders it draws (`wonders`), the props left off (`drop`: the Ancestral Shrine's lanterns and cauldron, see-through and a second atlas, where a
+    building has one; the library's date palms and the temple of Apollo's
     cypresses and grass, as the map grows its own plants round a Wonder; to fit the map's 12,000 triangles, the
     temple's cult statue and reliefs, and a log in the Hanging Gardens), how far it's turned about up (`turn`: the
     Lighthouse and the temple, their long sides laid across their sites), and the actors whose own meshes are cut
@@ -117,7 +119,7 @@ atlases differently, though their pixels are the same.
 - **Axes:** it turns each file's up axis to glTF's.
 - **Atlas:** it packs each part's base texture into the atlas, halved till no side is over 128 px (256 for the trees,
   whose leaves are cut out of theirs, and thin out when halved further; the crops' cards stay at 128, as they're drawn
-  small). A texture's coordinates are stopped at its edge: the beech's, the large oak's, the tropical tree's and the
+  small; 256 for the two buildings, and 256 or 512 for most of the Wonders, as the roster says, `atlas`). A texture's coordinates are stopped at its edge: the beech's, the large oak's, the tropical tree's and the
   apple tree's leaves reach past theirs, so less of their textures show on them than in 0 A.D. (#8). Each part has 8 px
   of its own edges round it, and the rest of the atlas is the parts' mean colour, so the smaller copies a far-off map is
   drawn with don't darken their edges.

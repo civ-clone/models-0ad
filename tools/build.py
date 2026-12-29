@@ -28,6 +28,10 @@ WONDERS = {
     'DarwinsVoyage', 'StatueOfLiberty', 'EiffelTower', 'WomensSuffrage', 'HooverDam', 'ManhattanProject',
     'UnitedNations', 'ApolloProgram', 'SetiProgram', 'CureForCancer',
 }
+# The names every object has, which the 3D map keeps nothing by (a building's is looked up among its names).
+EVERY_OBJECTS = {
+    'constructor', 'hasOwnProperty', 'isPrototypeOf', 'propertyIsEnumerable', 'toLocaleString', 'toString', 'valueOf',
+}
 # The buildings the 3D map draws as landmarks by code of its own, which a set's model can't take the place of.
 LANDMARKS = {
     'Palace', 'Temple', 'Marketplace', 'Factory', 'Library', 'Colosseum', 'Cathedral', 'Granary', 'University',
@@ -66,7 +70,7 @@ for name, entry in roster['models'].items():
     if entry.get('buildings') and any(entry.get(kind) for kind in ('units', 'plants', 'wonders')):
         sys.exit(f'{name}: draws a building, so nothing of another kind')
     for building in entry.get('buildings', []):
-        if not re.fullmatch(r'[A-Za-z]+', building) or building in LANDMARKS:
+        if not re.fullmatch(r'[A-Za-z]+', building) or building in LANDMARKS or building in EVERY_OBJECTS:
             sys.exit(f'building {building}: not a plugin\'s city building by the engine\'s name for it')
         if building in built_by:
             sys.exit(f'building {building}: drawn by both {built_by[building]} and {name} in roster.json')
@@ -275,7 +279,7 @@ manifest = {
     'schema': 1,
     'kind': 'models',
     'id': '0ad-ancient',
-    'name': '0 A.D.: ancient units and Wonders',
+    'name': '0 A.D.: ancient units, plants, Wonders and buildings',
     'source': 'hosted',
     # As it's shown wherever the set is: the credit CC BY-SA asks for.
     'licence': {
