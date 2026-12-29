@@ -7,7 +7,7 @@
   "licence": {
     "name": "CC BY-SA 3.0",
     "url": "https://creativecommons.org/licenses/by-sa/3.0/",
-    "attribution": "Copyright (C) 2009 Wildfire Games. Adapted from 0 A.D. by Wildfire Games (https://www.wildfiregames.com/), CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): posed, put together, converted and atlased by dom111, some turned and cut at the ground, and some simplified, their textures baked afresh."
+    "attribution": "Copyright (C) 2009 Wildfire Games. Adapted from 0 A.D. by Wildfire Games (https://www.wildfiregames.com/), CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): posed, put together, converted and atlased by dom111, some turned and cut at the ground, some simplified, their textures baked afresh, and some with their owner's colour taken off."
   },
   "credits": [
     {
@@ -919,6 +919,54 @@
         },
         "bake": 640
       }
+    },
+    "beacon-tower": {
+      "file": "models/beacon-tower.glb",
+      "sha256": "7f466b60b860919a33f5410a11ecf71e9d8399ea8a4255e9c1fa5f305cdb7e4f",
+      "extent": {
+        "across": [
+          -3.885,
+          3.885
+        ],
+        "along": [
+          -3.885,
+          4.345
+        ],
+        "height": 23.315
+      },
+      "from": {
+        "actor": "structures/han/tower_large.xml",
+        "pose": [
+          "none",
+          0
+        ]
+      }
+    },
+    "ancestral-shrine": {
+      "file": "models/ancestral-shrine.glb",
+      "sha256": "494f6fa8bce04b10beacd1f55b85fe68228eee47f748996f1e91e61149579b1f",
+      "extent": {
+        "across": [
+          -11.232,
+          10.976
+        ],
+        "along": [
+          -13.001,
+          12.78
+        ],
+        "height": 17.194
+      },
+      "from": {
+        "actor": "structures/han/temple.xml",
+        "pose": [
+          "none",
+          0
+        ],
+        "drop": [
+          "props/structures/han/temple_cauldron.xml",
+          "props/structures/han/temple_lantern.xml"
+        ]
+      }
     }
   },
   "names": {
@@ -966,6 +1014,10 @@
       "SunTzusWarAcademy": "academy",
       "HangingGardens": "gardens",
       "Oracle": "oracle"
+    },
+    "building": {
+      "BeaconTower": "beacon-tower",
+      "AncestralShrine": "ancestral-shrine"
     }
   }
 }

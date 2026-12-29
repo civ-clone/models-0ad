@@ -23,7 +23,8 @@ I made these changes, which are under the same licence:
 - **Colours:** the colour a part is tinted by its actor (`objectcolor`, such as hair) is baked into its texture. The
   alpha is used as the mask for its owner's colour, as 0 A.D. uses it, and made solid everywhere else.
   What 0 A.D. blends as see-through (`basic_trans`: units' tails and manes, and the trees, leaves and trunks) is cut
-  out where it's less than half solid.
+  out where it's less than half solid. A building is drawn in no owner's colour, so its mask is made solid: it shows
+  the colours 0 A.D. paints under its player's.
 
 You may use, change and share them, for any purpose, if you:
 - credit Wildfire Games as the original author, with a link to https://www.wildfiregames.com/ and to the licence;

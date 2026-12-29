@@ -399,6 +399,32 @@
       },
       "atlas": 256,
       "bake": 640
+    },
+    "beacon-tower": {
+      "actor": "structures/han/tower_large.xml",
+      "buildings": [
+        "BeaconTower"
+      ],
+      "pose": [
+        "none",
+        0
+      ],
+      "atlas": 256
+    },
+    "ancestral-shrine": {
+      "actor": "structures/han/temple.xml",
+      "buildings": [
+        "AncestralShrine"
+      ],
+      "pose": [
+        "none",
+        0
+      ],
+      "atlas": 256,
+      "drop": [
+        "props/structures/han/temple_cauldron.xml",
+        "props/structures/han/temple_lantern.xml"
+      ]
     }
   }
 }

@@ -26,6 +26,10 @@
   sea (the Colossus, Magellan's and Darwin's) does at the waterline. It keeps its owner's colour, as the map tints it
   (extras.playerColour, and its mask in the atlas's alpha), and one much deeper than it is wide lies with its long side
   across, as the map lays it.
+- A building's model (a game's plugin's city building, by the engine's name for it, never one the map draws as a
+  landmark itself) draws nothing else, and is no more than the map asks of one: BUILDING_TRIANGLES triangles,
+  BUILDING_BYTES bytes and one atlas, BUILDING_ATLAS wide. It's cut at the ground as a Wonder is, and has no owner's
+  colour, as the map draws none on it: no material asks for it, and its atlas is solid (`extras.unowned`).
 """
 import hashlib
 import json
@@ -41,6 +45,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WONDER_TRIANGLES = 12_000
 WONDER_BYTES = 2_000_000
 WONDER_ATLAS = 1024
+# What civ.one's 3D map asks of a city building's model, a copy of it in each city that has one.
+BUILDING_TRIANGLES = 4_000
+BUILDING_BYTES = 1_000_000
+BUILDING_ATLAS = 512
+# The buildings the 3D map draws as landmarks by code of its own, which a set's model can't take the place of.
+LANDMARKS = {
+    'Palace', 'Temple', 'Marketplace', 'Factory', 'Library', 'Colosseum', 'Cathedral', 'Granary', 'University',
+    'Barracks', 'Courthouse', 'Bank',
+}
 # The Wonders the 3D map lays on their sites, by the engine's names for them (the Great Wall it draws along a city's edge).
 WONDERS = {
     'Pyramids', 'HangingGardens', 'Colossus', 'Lighthouse', 'GreatLibrary', 'Oracle', 'SunTzusWarAcademy',
@@ -210,6 +223,7 @@ def check_glb(name, path, model):
     for texture in gltf.get('textures', []):
         in_range(name, 'texture image', texture.get('source'), gltf.get('images', []))
         in_range(name, 'texture sampler', texture.get('sampler'), gltf.get('samplers', []))
+    measured['unsolid'] = sum(image_masked)  # every image's texels that aren't solid
     measured['masked'] = 0  # (only an owner-coloured material's image: a see-through one's alpha is its leaves')
     for material in gltf.get('materials', []):
         texture = material.get('pbrMetallicRoughness', {}).get('baseColorTexture', {}).get('index')
@@ -337,7 +351,7 @@ for name, entry in roster['models'].items():
     built = gltf['scenes'][gltf.get('scene', 0)].get('extras', {})
     if [built.get(key) for key in ('actor', 'pose', 'atlas', 'source', 'converter')] + [
         built.get('drop', []), built.get('turn', 0), built.get('ground', False), built.get('decimate', {}),
-        built.get('blender'), built.get('bake'),
+        built.get('blender'), built.get('bake'), built.get('unowned', False),
     ] != [
         entry['actor'],
         pose,
@@ -346,10 +360,11 @@ for name, entry in roster['models'].items():
         converter,
         drop,
         turn,
-        bool(entry.get('wonders')),
+        bool(entry.get('wonders') or entry.get('buildings')),
         decimate,
         roster.get('blender') if decimate else None,
         bake,
+        bool(entry.get('buildings')),
     ]:
         problem(f'{name}: {model["file"]} was built otherwise than roster.json says, or by another converter')
     # A Wonder, as civ.one's 3D map draws one in each city that has it: no more than it can draw of one.
@@ -374,6 +389,24 @@ for name, entry in roster['models'].items():
         if along > 1.5 * across:
             problem(f'{name}: {along:.1f} deep and {across:.1f} wide: a Wonder much deeper than it is wide lies with '
                     'its long side across (turn it)')
+    # A city building, as civ.one's 3D map draws one among a city's houses: no more than it asks of one.
+    if entry.get('buildings'):
+        if measured['triangles'] > BUILDING_TRIANGLES:
+            problem(f'{name}: {measured["triangles"]} triangles, more than a building\'s {BUILDING_TRIANGLES}')
+        if os.path.getsize(path) > BUILDING_BYTES:
+            problem(f'{name}: {os.path.getsize(path):,} bytes, more than a building\'s {BUILDING_BYTES:,}')
+        if len(gltf.get('images', [])) != 1 or measured['widest'] > BUILDING_ATLAS:
+            problem(f'{name}: {len(gltf.get("images", []))} atlases, the widest {measured["widest"]}: a building has '
+                    f'one, no more than {BUILDING_ATLAS} wide')
+        if abs(measured['lowest']) > 0.001:
+            problem(f'{name}: a building stands on its origin, with nothing below it, not '
+                    f'{measured["lowest"]:+.3f} from it')
+        # As the map draws no owner's colour on a building: none asked for, and no mask left in its atlas.
+        if any(m.get('extras', {}).get('playerColour') for m in gltf.get('materials', [])) or \
+                any(m.get('alphaMode', 'OPAQUE') != 'OPAQUE' for m in gltf.get('materials', [])) or \
+                measured.get('unsolid'):
+            problem(f'{name}: a building has no owner\'s colour (no extras.playerColour, and its atlas solid), as '
+                    'the map draws none on it')
 
 for name in models:
     if name not in roster['models']:
@@ -385,11 +418,20 @@ for name in models:
 drawn_by = {}
 grown_by = {}
 raised_by = {}
+built_by = {}
 for name, entry in roster['models'].items():
     if len(set(entry.get('drop', []))) != len(entry.get('drop', [])):
         problem(f'{name}: drop names an actor twice')
-    if not entry.get('units') and not entry.get('plants') and not entry.get('wonders'):
-        problem(f'{name}: draws no unit, plant or Wonder in roster.json')
+    if not any(entry.get(kind) for kind in ('units', 'plants', 'wonders', 'buildings')):
+        problem(f'{name}: draws no unit, plant, Wonder or building in roster.json')
+    if entry.get('buildings') and any(entry.get(kind) for kind in ('units', 'plants', 'wonders')):
+        problem(f'{name}: draws a building, so nothing of another kind')
+    for building in entry.get('buildings', []):
+        if not re.fullmatch(r'[A-Za-z]+', building) or building in LANDMARKS:
+            problem(f'building {building}: not a plugin\'s city building by the engine\'s name for it')
+        if building in built_by:
+            problem(f'building {building}: drawn by both {built_by[building]} and {name} in roster.json')
+        built_by.setdefault(building, name)
     for unit in entry.get('units', []):
         if unit in drawn_by:
             problem(f'unit {unit}: drawn by both {drawn_by[unit]} and {name} in roster.json')
@@ -428,4 +470,11 @@ if problems:
     print('\n'.join(problems))
     sys.exit(1)
 
-print(f'ok: {len(models)} models, {len(units)} unit types, {len(plants)} plants, {len(wonders)} Wonders')
+buildings = manifest.get('names', {}).get('building', {})
+if buildings != built_by or ('building' in manifest.get('names', {}) and not built_by):
+    problem(f'manifest draws buildings {buildings}, roster says {built_by}')
+
+print(
+    f'ok: {len(models)} models, {len(units)} unit types, {len(plants)} plants, {len(wonders)} Wonders, '
+    f'{len(buildings)} buildings'
+)
