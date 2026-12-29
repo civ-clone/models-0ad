@@ -10,7 +10,8 @@ licence: https://creativecommons.org/licenses/by-sa/3.0/
 
 I made these changes, which are under the same licence:
 - **Variants:** of each unit's variants, only the first of each kind is used (its clothes, face, shield and so on).
-- **Pose:** each unit is posed as it stands still, as its idle animation's first frame has it. Each tree stands as
+- **Pose:** each unit is posed as it stands still, as its idle animation's first frame has it (the Tower Ship, which
+  has none, as it's modelled). Each tree stands as
   it's modelled.
 - **Parts:** its parts and what it carries are put together in one model. A part with no place on it to go (the
   onager's stone, which it holds only as it throws) is left out.

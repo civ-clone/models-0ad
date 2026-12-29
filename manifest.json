@@ -248,6 +248,118 @@
         ]
       }
     },
+    "halberdier": {
+      "file": "models/halberdier.glb",
+      "sha256": "9e9b40ff49fd9581827938a355a1da8ec9165a4ed8c688ad71f8414d987189f8",
+      "extent": {
+        "across": [
+          -0.87,
+          0.752
+        ],
+        "along": [
+          -0.493,
+          0.51
+        ],
+        "height": 7.632
+      },
+      "from": {
+        "actor": "units/han/infantry_halberdman_a.xml",
+        "pose": [
+          "Idle",
+          0
+        ]
+      }
+    },
+    "crossbowman": {
+      "file": "models/crossbowman.glb",
+      "sha256": "91f8caafafd39e5156d89133bf6793990a20cea8457ff145e5c34dffa16ca6a3",
+      "extent": {
+        "across": [
+          -1.063,
+          0.835
+        ],
+        "along": [
+          -0.876,
+          1.457
+        ],
+        "height": 4.179
+      },
+      "from": {
+        "actor": "units/han/infantry_crossbowman_a.xml",
+        "pose": [
+          "Idle",
+          0
+        ]
+      }
+    },
+    "lancer": {
+      "file": "models/lancer.glb",
+      "scale": 0.02925,
+      "sha256": "506905e13768ad63184eb63f4367bdc2559e94d7a3e626e5c50411481703d0d2",
+      "extent": {
+        "across": [
+          -1.402,
+          2.623
+        ],
+        "along": [
+          -2.797,
+          5.358
+        ],
+        "height": 6.274
+      },
+      "from": {
+        "actor": "units/han/cavalry_spearman_a_m.xml",
+        "pose": [
+          "Idle",
+          0
+        ]
+      }
+    },
+    "tower-ship": {
+      "file": "models/tower-ship.glb",
+      "scale": 0.0067,
+      "sha256": "e6062db2ce1c218ec75dcb8ed02f2d9817d225dcc4ee6f802e5a85958eeba3b4",
+      "extent": {
+        "across": [
+          -12.308,
+          12.066
+        ],
+        "along": [
+          -18.407,
+          22.442
+        ],
+        "height": 33.051
+      },
+      "from": {
+        "actor": "structures/han/towership.xml",
+        "pose": [
+          "none",
+          0
+        ]
+      }
+    },
+    "migrants": {
+      "file": "models/migrants.glb",
+      "sha256": "485ad0f52e3b5fc48be718e835465c0751255688d797c694698f7321241b558c",
+      "extent": {
+        "across": [
+          -0.662,
+          0.694
+        ],
+        "along": [
+          -0.623,
+          0.564
+        ],
+        "height": 4.38
+      },
+      "from": {
+        "actor": "units/han/citizen_male.xml",
+        "pose": [
+          "Idle",
+          0
+        ]
+      }
+    },
     "pine": {
       "file": "models/pine.glb",
       "sha256": "48527fe11a99077e96182a53cbc910f5554aa79ef72d804e221a950347318c64",
@@ -820,7 +932,12 @@
       "Elephant": "elephant",
       "Catapult": "onager",
       "Caravan": "trader",
-      "Trireme": "trireme"
+      "Trireme": "trireme",
+      "Halberdier": "halberdier",
+      "Crossbowman": "crossbowman",
+      "Lancer": "lancer",
+      "TowerShip": "tower-ship",
+      "Migrants": "migrants"
     },
     "plant": {
       "conifer": "pine",

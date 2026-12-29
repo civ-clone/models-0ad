@@ -76,6 +76,42 @@
       ],
       "scale": 0.0067
     },
+    "halberdier": {
+      "actor": "units/han/infantry_halberdman_a.xml",
+      "units": [
+        "Halberdier"
+      ]
+    },
+    "crossbowman": {
+      "actor": "units/han/infantry_crossbowman_a.xml",
+      "units": [
+        "Crossbowman"
+      ]
+    },
+    "lancer": {
+      "actor": "units/han/cavalry_spearman_a_m.xml",
+      "units": [
+        "Lancer"
+      ],
+      "scale": 0.02925
+    },
+    "tower-ship": {
+      "actor": "structures/han/towership.xml",
+      "units": [
+        "TowerShip"
+      ],
+      "scale": 0.0067,
+      "pose": [
+        "none",
+        0
+      ]
+    },
+    "migrants": {
+      "actor": "units/han/citizen_male.xml",
+      "units": [
+        "Migrants"
+      ]
+    },
     "pine": {
       "actor": "flora/trees/pine.xml",
       "plants": [
