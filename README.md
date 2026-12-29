@@ -5,7 +5,10 @@ art by [Wildfire Games](https://www.wildfiregames.com/), under
 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 
 0 A.D.'s units are realistic and finely made, but they're all ancient: soldiers, ships and siege engines up to the Roman
-era. So this set covers the early units, and the 3D map draws the rest with its own figures, or with other sets. Its
+era. So this set covers the early units, and the 3D map draws the rest with its own figures, or with other sets. It
+also draws the five units of civ.one's Three Kingdoms scenario from 0 A.D.'s Han: Migrants (a peasant in a rice hat),
+the Halberdier (with a *ji*), the Crossbowman, the Lancer (a horseman with a *ji*) and the Tower Ship (a *louchuan*,
+at the Trireme's scale, as it's modelled, having no animation). Its
 trees are as finely made, and few-sided enough to stand by the thousand in a forest: a pine and a fir; a large oak, a
 holm oak and a beech, drawn as the map's birch; a teak, a tropical tree, a date palm and a banana; and a dead tree. Its
 crops stand on the map's irrigated fields, each its own kind of plant, cheap enough to stand by the hundred: wheat,
