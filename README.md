@@ -76,9 +76,9 @@ Achaemenids' Hanging Gardens of Babylon and the Seleucids' temple of Apollo (the
   than the stand-ins here did: a javelin-thrower, a citizen, Roman heavy cavalry, a mounted scout and a knarr. Their
   models are in this repository's history, and the roster from then builds them again.
 
-  The horseman and the chariot are drawn at three-quarters of the set's scale, close to the trader's own (`0.03`). The
-  3D map draws units bigger than life, as a tabletop game's figures are, and at the set's own scale a horse towered
-  over the later units' vehicles.
+  The horseman, the Lancer and the chariot are drawn at three-quarters of the set's scale, close to the trader's own
+  (`0.03`). The 3D map draws units bigger than life, as a tabletop game's figures are, and at the set's own scale a
+  horse towered over the later units' vehicles.
 - **`tools/`:** the converter that builds them (`convert.py`, `build.py`) and the check CI runs (`check.py`).
 
 ## Building them again
@@ -104,7 +104,7 @@ atlases differently, though their pixels are the same.
 - **Variants:** it takes the first variant of each of the actor's groups.
 - **Props:** it puts the actor's props at their points.
 - **Pose:** it poses the skinned meshes as the animation says; a tree, which has none, stands as it's modelled
-  (`none`).
+  (`none`), as the Tower Ship does.
 - **Axes:** it turns each file's up axis to glTF's.
 - **Atlas:** it packs each part's base texture into the atlas, halved till no side is over 128 px (256 for the trees,
   whose leaves are cut out of theirs, and thin out when halved further; the crops' cards stay at 128, as they're drawn
