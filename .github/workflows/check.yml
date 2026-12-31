@@ -15,4 +15,4 @@ jobs:
           python-version: '3.12'
       # The manifest must describe the models in models/, as roster.json lists them, with their credit and licence.
       - run: python3 -I tools/check.py
-      - run: python3 -I -m py_compile tools/convert.py tools/build.py tools/check.py
+      - run: python3 -I -m py_compile tools/convert.py tools/build.py tools/check.py tools/norman.py
