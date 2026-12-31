@@ -360,6 +360,318 @@
         ]
       }
     },
+    "huscarl": {
+      "file": "models/huscarl.glb",
+      "sha256": "d0bfde83d7c9ab81d24e834cf527dc4149bf7490580b502f124d990d93a2743d",
+      "extent": {
+        "across": [
+          -0.947,
+          0.763
+        ],
+        "along": [
+          -0.983,
+          1.511
+        ],
+        "height": 4.679
+      },
+      "from": {
+        "actor": "made/huscarl.xml",
+        "pose": [
+          "Idle",
+          0
+        ]
+      }
+    },
+    "fyrdman": {
+      "file": "models/fyrdman.glb",
+      "sha256": "c6944e5e25a6d7884059d30defb4d3e2f5a4dfe7001919d954271832315ef9dd",
+      "extent": {
+        "across": [
+          -0.932,
+          1.351
+        ],
+        "along": [
+          -0.933,
+          0.839
+        ],
+        "height": 4.476
+      },
+      "from": {
+        "actor": "made/fyrdman.xml",
+        "pose": [
+          "Idle",
+          0
+        ]
+      }
+    },
+    "norman-knight": {
+      "file": "models/norman-knight.glb",
+      "scale": 0.02925,
+      "sha256": "86f3f2de019d58552aa6ac988b3b4be9f09c90fdd77926c5bed80f55f42dd8b2",
+      "extent": {
+        "across": [
+          -1.326,
+          1.079
+        ],
+        "along": [
+          -2.797,
+          4.088
+        ],
+        "height": 8.343
+      },
+      "from": {
+        "actor": "made/norman_knight.xml",
+        "pose": [
+          "Idle",
+          0
+        ]
+      }
+    },
+    "norman-foot": {
+      "file": "models/norman-foot.glb",
+      "sha256": "1b92b14c4951fdd3c75c56dfa17acd64b8a43deea613eca4b13cdb84e1c1557b",
+      "extent": {
+        "across": [
+          -0.89,
+          1.026
+        ],
+        "along": [
+          -0.75,
+          0.75
+        ],
+        "height": 4.453
+      },
+      "from": {
+        "actor": "made/norman_foot.xml",
+        "pose": [
+          "Idle",
+          0
+        ]
+      }
+    },
+    "norman-archer": {
+      "file": "models/norman-archer.glb",
+      "sha256": "7d202751ff6af03800e7b0cd848fbe65d0afa90b305f401f1d655e908678743c",
+      "extent": {
+        "across": [
+          -1.489,
+          1.423
+        ],
+        "along": [
+          -0.755,
+          0.91
+        ],
+        "height": 4.314
+      },
+      "from": {
+        "actor": "made/norman_archer.xml",
+        "pose": [
+          "Idle",
+          0
+        ]
+      }
+    },
+    "norman-ship": {
+      "file": "models/norman-ship.glb",
+      "scale": 0.0245,
+      "sha256": "77dd8047128b5d7f1a73e98066e4ce6d6c921997b749cf10e9a1a011aacd88ba",
+      "extent": {
+        "across": [
+          -4.905,
+          4.905
+        ],
+        "along": [
+          -15.432,
+          16.134
+        ],
+        "height": 13.6
+      },
+      "from": {
+        "actor": "made/norman_ship.xml",
+        "pose": [
+          "Idle",
+          0
+        ]
+      }
+    },
+    "norse-warrior": {
+      "file": "models/norse-warrior.glb",
+      "sha256": "848b6f452a77ccbb98ef395d6bd2515c4e150fbd78141327da82db5d8202c243",
+      "extent": {
+        "across": [
+          -0.941,
+          1.351
+        ],
+        "along": [
+          -0.938,
+          0.839
+        ],
+        "height": 4.477
+      },
+      "from": {
+        "actor": "made/norse_warrior.xml",
+        "pose": [
+          "Idle",
+          0
+        ]
+      }
+    },
+    "bridge-axeman": {
+      "file": "models/bridge-axeman.glb",
+      "scale": 0.044,
+      "sha256": "b9aa9b75084cc2325fb9ad417a9856ec44e69b76deea9685b1d62fa5577c4657",
+      "extent": {
+        "across": [
+          -0.954,
+          0.752
+        ],
+        "along": [
+          -0.86,
+          1.614
+        ],
+        "height": 4.819
+      },
+      "from": {
+        "actor": "made/bridge_axeman.xml",
+        "pose": [
+          "Idle",
+          0
+        ]
+      }
+    },
+    "king-harold": {
+      "file": "models/king-harold.glb",
+      "sha256": "8a2aeb8272c817e554484926e39fcf530886ef4d12d426ec1823d508e3a607bd",
+      "extent": {
+        "across": [
+          -0.947,
+          0.763
+        ],
+        "along": [
+          -1.44,
+          1.511
+        ],
+        "height": 5.57
+      },
+      "from": {
+        "actor": "made/king_harold.xml",
+        "pose": [
+          "Idle",
+          0
+        ]
+      }
+    },
+    "duke-william": {
+      "file": "models/duke-william.glb",
+      "scale": 0.02925,
+      "sha256": "d8800e1b47dd7712fcf9f193298a7e37e2cd85c4ece77d7c53954583ef7aa6e6",
+      "extent": {
+        "across": [
+          -1.014,
+          1.134
+        ],
+        "along": [
+          -2.797,
+          4.088
+        ],
+        "height": 8.557
+      },
+      "from": {
+        "actor": "made/duke_william.xml",
+        "pose": [
+          "Idle",
+          0
+        ]
+      }
+    },
+    "king-hardrada": {
+      "file": "models/king-hardrada.glb",
+      "sha256": "db877d91e0bb2f5b5f21f716712f3489e8bbfb826feee52adbf46875202b3b25",
+      "extent": {
+        "across": [
+          -0.71,
+          0.763
+        ],
+        "along": [
+          -1.44,
+          0.929
+        ],
+        "height": 5.57
+      },
+      "from": {
+        "actor": "made/king_hardrada.xml",
+        "pose": [
+          "Idle",
+          0
+        ]
+      }
+    },
+    "earl-tostig": {
+      "file": "models/earl-tostig.glb",
+      "sha256": "87eb42d5bf46368c6727183433341e1194d5456b5f5d1ef4d2649569c129a322",
+      "extent": {
+        "across": [
+          -1.042,
+          1.036
+        ],
+        "along": [
+          -1.854,
+          0.621
+        ],
+        "height": 5.434
+      },
+      "from": {
+        "actor": "made/earl_tostig.xml",
+        "pose": [
+          "Idle",
+          0
+        ]
+      }
+    },
+    "earl-edwin": {
+      "file": "models/earl-edwin.glb",
+      "sha256": "3e072f80b75fafe1d4e2d2055b2594fac2621859746c5b53a03a8057bd64fb36",
+      "extent": {
+        "across": [
+          -0.699,
+          0.752
+        ],
+        "along": [
+          -1.44,
+          0.929
+        ],
+        "height": 5.57
+      },
+      "from": {
+        "actor": "made/earl_edwin.xml",
+        "pose": [
+          "Idle",
+          0
+        ]
+      }
+    },
+    "earl-morcar": {
+      "file": "models/earl-morcar.glb",
+      "sha256": "08b7894b8ca4d3392c89f47e1936cfb4c1bf345bf237eb95bf327ab663d2f70b",
+      "extent": {
+        "across": [
+          -1.042,
+          1.351
+        ],
+        "along": [
+          -1.854,
+          0.839
+        ],
+        "height": 5.434
+      },
+      "from": {
+        "actor": "made/earl_morcar.xml",
+        "pose": [
+          "Idle",
+          0
+        ]
+      }
+    },
     "pine": {
       "file": "models/pine.glb",
       "sha256": "48527fe11a99077e96182a53cbc910f5554aa79ef72d804e221a950347318c64",
@@ -985,7 +1297,21 @@
       "Crossbowman": "crossbowman",
       "Lancer": "lancer",
       "TowerShip": "tower-ship",
-      "Migrants": "migrants"
+      "Migrants": "migrants",
+      "Huscarl": "huscarl",
+      "Fyrdman": "fyrdman",
+      "NormanKnight": "norman-knight",
+      "NormanFoot": "norman-foot",
+      "NormanArcher": "norman-archer",
+      "NormanShip": "norman-ship",
+      "NorseWarrior": "norse-warrior",
+      "BridgeAxeman": "bridge-axeman",
+      "KingHarold": "king-harold",
+      "DukeWilliam": "duke-william",
+      "KingHardrada": "king-hardrada",
+      "EarlTostig": "earl-tostig",
+      "EarlEdwin": "earl-edwin",
+      "EarlMorcar": "earl-morcar"
     },
     "plant": {
       "conifer": "pine",

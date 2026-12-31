@@ -8,13 +8,16 @@ With --only, just those are built, and the rest are taken as they are, if they w
 Run it with `python3 -I`: it reads 0 A.D.'s files as data, and runs nothing from them.
 """
 import argparse
+import atexit
 import hashlib
 import json
 import os
 import re
+import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -198,6 +201,30 @@ def unowned(path):
     os.replace(path + '.part', path)
 
 
+def made(art):
+    """<art_dir> with what norman.py makes beside it, in a directory of its own, so 0 A.D.'s is left as it is: its files
+    linked, not copied, where they can be."""
+    whole = os.path.join(tempfile.mkdtemp(prefix='models-0ad-'), 'art')
+
+    def link(source_file, copy):
+        try:
+            os.link(source_file, copy)
+        except OSError:
+            shutil.copyfile(source_file, copy)
+
+    shutil.copytree(os.path.realpath(art), whole, copy_function=link)
+    result = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'norman.py'), art, whole], capture_output=True, text=True)
+    if result.returncode != 0:
+        sys.exit(f'norman.py: {result.stderr.strip() or result.stdout.strip()}')
+    return whole
+
+
+# What's built from an actor norman.py makes (`made/`) is built from 0 A.D.'s art with that beside it.
+building = [entry for name, entry in roster['models'].items() if only is None or name in only]
+making = made(options.art) if any(entry['actor'].startswith('made/') for entry in building) else None
+if making:
+    atexit.register(shutil.rmtree, os.path.dirname(making))
+
 models = {}
 
 for name, entry in roster['models'].items():
@@ -209,7 +236,7 @@ for name, entry in roster['models'].items():
                 sys.executable,
                 '-I',
                 os.path.join(HERE, 'convert.py'),
-                options.art,
+                making if entry['actor'].startswith('made/') else options.art,
                 entry['actor'],
                 out,
                 '--anim',
@@ -288,7 +315,7 @@ manifest = {
             'Copyright (C) 2009 Wildfire Games. '
             'Adapted from 0 A.D. by Wildfire Games (https://www.wildfiregames.com/), '
             'CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): '
-            'posed, put together, converted and atlased by dom111, some turned and cut at the ground, some simplified, their textures baked afresh, and some with their owner\'s colour taken off.'
+            'posed, put together, converted and atlased by dom111, some turned and cut at the ground, some simplified, their textures baked afresh, some with their owner\'s colour taken off, and the Norman Conquest\'s dressed in parts made by dom111.'
         ),
     },
     'credits': [
