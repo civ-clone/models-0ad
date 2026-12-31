@@ -8,7 +8,9 @@ art by [Wildfire Games](https://www.wildfiregames.com/), under
 era. So this set covers the early units, and the 3D map draws the rest with its own figures, or with other sets. It
 also draws the five units of civ.one's Three Kingdoms scenario from 0 A.D.'s Han: Migrants (a peasant in a rice hat),
 the Halberdier (with a *ji*), the Crossbowman, the Lancer (a horseman with a *ji*) and the Tower Ship (a *louchuan*,
-at the Trireme's scale, as it's modelled, having no animation). Its
+at the Trireme's scale, as it's modelled, having no animation). And it draws the fourteen units of civ.one's campaign of
+1066, the Norman Conquest: 0 A.D.'s bodies, heads and horses, dressed by `tools/norman.py` in what 0 A.D., being
+ancient, hasn't got (see [below](#the-norman-conquest)). Its
 trees are as finely made, and few-sided enough to stand by the thousand in a forest: a pine and a fir; a large oak, a
 holm oak and a beech, drawn as the map's birch; a teak, a tropical tree, a date palm and a banana; and a dead tree. Its
 crops stand on the map's irrigated fields, each its own kind of plant, cheap enough to stand by the hundred: wheat,
@@ -90,7 +92,8 @@ lanterns and cauldron).
   The horseman, the Lancer and the chariot are drawn at three-quarters of the set's scale, close to the trader's own
   (`0.03`). The 3D map draws units bigger than life, as a tabletop game's figures are, and at the set's own scale a
   horse towered over the later units' vehicles.
-- **`tools/`:** the converter that builds them (`convert.py`, `build.py`) and the check CI runs (`check.py`).
+- **`tools/`:** the converter that builds them (`convert.py`, `build.py`), what makes the Norman Conquest's own parts
+  (`norman.py`), and the check CI runs (`check.py`).
 
 ## Building them again
 
@@ -119,7 +122,7 @@ atlases differently, though their pixels are the same.
 - **Axes:** it turns each file's up axis to glTF's.
 - **Atlas:** it packs each part's base texture into the atlas, halved till no side is over 128 px (256 for the trees,
   whose leaves are cut out of theirs, and thin out when halved further; the crops' cards stay at 128, as they're drawn
-  small; 256 for the two buildings, and 256 or 512 for most of the Wonders, as the roster says, `atlas`). A texture's coordinates are stopped at its edge: the beech's, the large oak's, the tropical tree's and the
+  small; 256 for the two buildings and the Norman Conquest's units, and 256 or 512 for most of the Wonders, as the roster says, `atlas`). A texture's coordinates are stopped at its edge: the beech's, the large oak's, the tropical tree's and the
   apple tree's leaves reach past theirs, so less of their textures show on them than in 0 A.D. (#8). Each part has 8 px
   of its own edges round it, and the rest of the atlas is the parts' mean colour, so the smaller copies a far-off map is
   drawn with don't darken their edges.
@@ -137,6 +140,25 @@ atlases differently, though their pixels are the same.
   to RATIO, each kept or left whole and grown by 1/√RATIO, at most twice (so a part thinned below a quarter covers
   less than it did), its bigger pieces (trunks) all kept.
 
+## The Norman Conquest
+
+The Huscarl, Fyrdman, Norman Knight, Foot, Archer and Ship, Norse Warrior, Bridge Axeman, King Harold, Duke William, King
+Hardrada, and Earls Tostig, Edwin and Morcar are actors of my own, `made/*.xml`, which `tools/norman.py` writes for
+`convert.py` to build as it builds 0 A.D.'s. `build.py` runs it for them, on a copy of the art, so a checkout of 0 A.D.
+is left as it is.
+
+- **From 0 A.D.:** the bodies in their tunics, the heads, the poses, the horses and their harness, the capes, the spears,
+  swords, bows, quivers and scabbards. The tunics' texture is dyed, or painted over with a hauberk's mail.
+- **Made by the script, drawn from no picture:** the nasal helms with their coifs, the crowns and caps, the kite and round
+  shields, the Dane axes, William's baton, the lances and their pennons, the banners (the dragon of Wessex, a papal
+  cross, the raven, and three for the earls), and the ship.
+
+The owner's colour is on the shields, cloaks, pennons and sail, and on most tunics: the Fyrdman and the Bridge Axeman
+have it only as trim. The banners keep their own colours, as do the tunics of Hardrada and the three earls and the cross
+on William's shield, which is how to tell one leader from another.
+
+Each of these models records the `norman.py` that made its actor, so a change to that means building the fourteen again.
+
 ## Licence
 
 - **The models and the manifest** (`models/`, `manifest.json`) are adapted from 0 A.D.'s art by Wildfire Games.
@@ -144,6 +166,7 @@ atlases differently, though their pixels are the same.
   notice for its art directory is in [NOTICE-0AD.txt](NOTICE-0AD.txt), as it is. Anything made from them must credit
   Wildfire Games, with a link to https://www.wildfiregames.com/ and to the licence, and be shared under the same
   licence. Each file says so in its glTF `asset.copyright`.
+- **The parts `tools/norman.py` makes** are mine. In the models they're under CC BY-SA 3.0 with the rest of the file.
 - **The tools and the roster** (`tools/`, `roster.json`) are mine, under the MIT licence.
 
 See [LICENSE.md](LICENSE.md).

@@ -112,6 +112,108 @@
         "Migrants"
       ]
     },
+    "huscarl": {
+      "actor": "made/huscarl.xml",
+      "units": [
+        "Huscarl"
+      ],
+      "atlas": 256
+    },
+    "fyrdman": {
+      "actor": "made/fyrdman.xml",
+      "units": [
+        "Fyrdman"
+      ],
+      "atlas": 256
+    },
+    "norman-knight": {
+      "actor": "made/norman_knight.xml",
+      "units": [
+        "NormanKnight"
+      ],
+      "scale": 0.02925,
+      "atlas": 256
+    },
+    "norman-foot": {
+      "actor": "made/norman_foot.xml",
+      "units": [
+        "NormanFoot"
+      ],
+      "atlas": 256
+    },
+    "norman-archer": {
+      "actor": "made/norman_archer.xml",
+      "units": [
+        "NormanArcher"
+      ],
+      "atlas": 256
+    },
+    "norman-ship": {
+      "actor": "made/norman_ship.xml",
+      "units": [
+        "NormanShip"
+      ],
+      "scale": 0.0245,
+      "atlas": 256
+    },
+    "norse-warrior": {
+      "actor": "made/norse_warrior.xml",
+      "units": [
+        "NorseWarrior"
+      ],
+      "atlas": 256
+    },
+    "bridge-axeman": {
+      "actor": "made/bridge_axeman.xml",
+      "units": [
+        "BridgeAxeman"
+      ],
+      "scale": 0.044,
+      "atlas": 256
+    },
+    "king-harold": {
+      "actor": "made/king_harold.xml",
+      "units": [
+        "KingHarold"
+      ],
+      "atlas": 256
+    },
+    "duke-william": {
+      "actor": "made/duke_william.xml",
+      "units": [
+        "DukeWilliam"
+      ],
+      "scale": 0.02925,
+      "atlas": 256
+    },
+    "king-hardrada": {
+      "actor": "made/king_hardrada.xml",
+      "units": [
+        "KingHardrada"
+      ],
+      "atlas": 256
+    },
+    "earl-tostig": {
+      "actor": "made/earl_tostig.xml",
+      "units": [
+        "EarlTostig"
+      ],
+      "atlas": 256
+    },
+    "earl-edwin": {
+      "actor": "made/earl_edwin.xml",
+      "units": [
+        "EarlEdwin"
+      ],
+      "atlas": 256
+    },
+    "earl-morcar": {
+      "actor": "made/earl_morcar.xml",
+      "units": [
+        "EarlMorcar"
+      ],
+      "atlas": 256
+    },
     "pine": {
       "actor": "flora/trees/pine.xml",
       "plants": [
