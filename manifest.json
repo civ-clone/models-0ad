@@ -7,7 +7,7 @@
   "licence": {
     "name": "CC BY-SA 3.0",
     "url": "https://creativecommons.org/licenses/by-sa/3.0/",
-    "attribution": "Copyright (C) 2009 Wildfire Games. Adapted from 0 A.D. by Wildfire Games (https://www.wildfiregames.com/), CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): posed, put together, converted and atlased by dom111, some turned and cut at the ground, some simplified, their textures baked afresh, and some with their owner's colour taken off."
+    "attribution": "Copyright (C) 2009 Wildfire Games. Adapted from 0 A.D. by Wildfire Games (https://www.wildfiregames.com/), CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/): posed, put together, converted and atlased by dom111, some turned and cut at the ground, some simplified, their textures baked afresh, some with their owner's colour taken off, and the Norman Conquest's dressed in parts made by dom111."
   },
   "credits": [
     {
@@ -362,7 +362,7 @@
     },
     "huscarl": {
       "file": "models/huscarl.glb",
-      "sha256": "d0bfde83d7c9ab81d24e834cf527dc4149bf7490580b502f124d990d93a2743d",
+      "sha256": "1f32b05bc71c9bf13ad5b6a801887f3ae746fcc8d6e23d79cfdce4664120c5dd",
       "extent": {
         "across": [
           -0.947,
@@ -384,7 +384,7 @@
     },
     "fyrdman": {
       "file": "models/fyrdman.glb",
-      "sha256": "c6944e5e25a6d7884059d30defb4d3e2f5a4dfe7001919d954271832315ef9dd",
+      "sha256": "20597e90668fb14a2bdd2b00ee061db70c8bd0997e8e37c93521075b9938ba53",
       "extent": {
         "across": [
           -0.932,
@@ -407,7 +407,7 @@
     "norman-knight": {
       "file": "models/norman-knight.glb",
       "scale": 0.02925,
-      "sha256": "86f3f2de019d58552aa6ac988b3b4be9f09c90fdd77926c5bed80f55f42dd8b2",
+      "sha256": "91159c564e6a889e5fedc56bdc6a0fd8cf481067ae3c8f67823f711306961e9b",
       "extent": {
         "across": [
           -1.326,
@@ -429,7 +429,7 @@
     },
     "norman-foot": {
       "file": "models/norman-foot.glb",
-      "sha256": "1b92b14c4951fdd3c75c56dfa17acd64b8a43deea613eca4b13cdb84e1c1557b",
+      "sha256": "3a8bf1a5d03edfe18f7f027873ed4cdba1c567469df0a27e200abfa51945f7fc",
       "extent": {
         "across": [
           -0.89,
@@ -451,7 +451,7 @@
     },
     "norman-archer": {
       "file": "models/norman-archer.glb",
-      "sha256": "7d202751ff6af03800e7b0cd848fbe65d0afa90b305f401f1d655e908678743c",
+      "sha256": "5c9e5ab9f29daef08c9295d8f5ee16254a46b4cec5d10f0fa4f96d386fd0d4cf",
       "extent": {
         "across": [
           -1.489,
@@ -474,7 +474,7 @@
     "norman-ship": {
       "file": "models/norman-ship.glb",
       "scale": 0.0245,
-      "sha256": "77dd8047128b5d7f1a73e98066e4ce6d6c921997b749cf10e9a1a011aacd88ba",
+      "sha256": "521cdd83ba616ab252783978b7303da0844fe37ae6c86dd7dcefe98dc6643228",
       "extent": {
         "across": [
           -4.905,
@@ -496,7 +496,7 @@
     },
     "norse-warrior": {
       "file": "models/norse-warrior.glb",
-      "sha256": "848b6f452a77ccbb98ef395d6bd2515c4e150fbd78141327da82db5d8202c243",
+      "sha256": "eda8cac6c1ffde4d99f43f12f8b70dc82ce3533e419c57c1f20c1a7aaf19dbd7",
       "extent": {
         "across": [
           -0.941,
@@ -519,7 +519,7 @@
     "bridge-axeman": {
       "file": "models/bridge-axeman.glb",
       "scale": 0.044,
-      "sha256": "b9aa9b75084cc2325fb9ad417a9856ec44e69b76deea9685b1d62fa5577c4657",
+      "sha256": "d82857aec9a3501896d674ab8c61067d067590317c5648310fc6dccda9233520",
       "extent": {
         "across": [
           -0.954,
@@ -541,7 +541,7 @@
     },
     "king-harold": {
       "file": "models/king-harold.glb",
-      "sha256": "8a2aeb8272c817e554484926e39fcf530886ef4d12d426ec1823d508e3a607bd",
+      "sha256": "cda33c5961fd0160a425bbc708cb7b87ff2baf8597901584507fd8e86a3c0769",
       "extent": {
         "across": [
           -0.947,
@@ -564,7 +564,7 @@
     "duke-william": {
       "file": "models/duke-william.glb",
       "scale": 0.02925,
-      "sha256": "d8800e1b47dd7712fcf9f193298a7e37e2cd85c4ece77d7c53954583ef7aa6e6",
+      "sha256": "c0d43ab43913c7868e885d8a3905a1ae64c6516721e9edef45ae50f9327ffa8a",
       "extent": {
         "across": [
           -1.014,
@@ -586,7 +586,7 @@
     },
     "king-hardrada": {
       "file": "models/king-hardrada.glb",
-      "sha256": "db877d91e0bb2f5b5f21f716712f3489e8bbfb826feee52adbf46875202b3b25",
+      "sha256": "cffd67cb89eca4611b15e8dce15255849b9a7fec6f12076f799d5149726b8772",
       "extent": {
         "across": [
           -0.71,
@@ -608,7 +608,7 @@
     },
     "earl-tostig": {
       "file": "models/earl-tostig.glb",
-      "sha256": "87eb42d5bf46368c6727183433341e1194d5456b5f5d1ef4d2649569c129a322",
+      "sha256": "168a27138e4bd2ad29b7b3921b73ec661303bcc6bb4f94ff07e5fbd8a9aefc3c",
       "extent": {
         "across": [
           -1.042,
@@ -630,7 +630,7 @@
     },
     "earl-edwin": {
       "file": "models/earl-edwin.glb",
-      "sha256": "3e072f80b75fafe1d4e2d2055b2594fac2621859746c5b53a03a8057bd64fb36",
+      "sha256": "ba368c51068e594f9d1a1edbd01465356d683de98026f39cbbec4e2cf8c158cd",
       "extent": {
         "across": [
           -0.699,
@@ -652,7 +652,7 @@
     },
     "earl-morcar": {
       "file": "models/earl-morcar.glb",
-      "sha256": "08b7894b8ca4d3392c89f47e1936cfb4c1bf345bf237eb95bf327ab663d2f70b",
+      "sha256": "fe8f273370fe507b42d8c4d624ca1579b809bafce6b6da2430c189194eb9d13a",
       "extent": {
         "across": [
           -1.042,

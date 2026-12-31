@@ -16,10 +16,13 @@ I made these changes, which are under the same licence:
 - **Parts:** its parts and what it carries are put together in one model. A part with no place on it to go (the
   onager's stone, which it holds only as it throws) is left out. Some props are left off: plants round some Wonders,
   a few of their statues, reliefs and logs, and the Ancestral Shrine's lanterns and cauldron.
+- **The Norman Conquest's units:** 0 A.D.'s bodies, heads and horses are dressed in parts I made (helms, crowns, caps,
+  shields, axes, banners, lances and the ship), and its tunics are dyed, or painted over with mail. The parts I made are
+  under CC BY-SA 3.0 here too.
 - **Ground:** a Wonder or a building is cut at the ground, where 0 A.D. sinks its foundations into its terrain.
 - **Format:** it's converted from COLLADA to glTF, its up axis turned.
 - **Textures:** only the base colour textures are kept, without their normal and specular maps. They're halved till
-  no side is over 128 px (256 px for the trees and the buildings, and 256 or 512 px for most of the Wonders), and
+  no side is over 128 px (256 px for the trees, the buildings and the Norman Conquest's units, and 256 or 512 px for most of the Wonders), and
   packed into an atlas, with the rest of the atlas in their mean
   colour. Where a part's texture coordinates reach past its texture's edge, as the beech's leaves do, they're stopped
   at it, so less of the texture shows on those parts.

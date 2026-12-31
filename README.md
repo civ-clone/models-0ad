@@ -122,7 +122,7 @@ atlases differently, though their pixels are the same.
 - **Axes:** it turns each file's up axis to glTF's.
 - **Atlas:** it packs each part's base texture into the atlas, halved till no side is over 128 px (256 for the trees,
   whose leaves are cut out of theirs, and thin out when halved further; the crops' cards stay at 128, as they're drawn
-  small; 256 for the two buildings, and 256 or 512 for most of the Wonders, as the roster says, `atlas`). A texture's coordinates are stopped at its edge: the beech's, the large oak's, the tropical tree's and the
+  small; 256 for the two buildings and the Norman Conquest's units, and 256 or 512 for most of the Wonders, as the roster says, `atlas`). A texture's coordinates are stopped at its edge: the beech's, the large oak's, the tropical tree's and the
   apple tree's leaves reach past theirs, so less of their textures show on them than in 0 A.D. (#8). Each part has 8 px
   of its own edges round it, and the rest of the atlas is the parts' mean colour, so the smaller copies a far-off map is
   drawn with don't darken their edges.
@@ -148,13 +148,16 @@ Hardrada, and Earls Tostig, Edwin and Morcar are actors of my own, `made/*.xml`,
 is left as it is.
 
 - **From 0 A.D.:** the bodies in their tunics, the heads, the poses, the horses and their harness, the capes, the spears,
-  swords, bows and scabbards. The tunics' texture is dyed, or painted over with a hauberk's mail.
+  swords, bows, quivers and scabbards. The tunics' texture is dyed, or painted over with a hauberk's mail.
 - **Made by the script, drawn from no picture:** the nasal helms with their coifs, the crowns and caps, the kite and round
   shields, the Dane axes, William's baton, the lances and their pennons, the banners (the dragon of Wessex, a papal
   cross, the raven, and three for the earls), and the ship.
 
-The owner's colour is on the shields, tunics, cloaks, pennons and sails. The banners, and the leaders' own tunics, keep
-theirs, which is how to tell one leader from another.
+The owner's colour is on the shields, cloaks, pennons and sail, and on most tunics: the Fyrdman and the Bridge Axeman
+have it only as trim. The banners keep their own colours, as do the tunics of Hardrada and the three earls and the cross
+on William's shield, which is how to tell one leader from another.
+
+Each of these models records the `norman.py` that made its actor, so a change to that means building the fourteen again.
 
 ## Licence
 

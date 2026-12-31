@@ -292,6 +292,7 @@ roster = json.load(open(os.path.join(ROOT, 'roster.json')))
 manifest = json.load(open(os.path.join(ROOT, 'manifest.json')))
 source = roster['source']
 converter = hashlib.sha256(open(os.path.join(ROOT, 'tools', 'convert.py'), 'rb').read()).hexdigest()[:16]
+maker = hashlib.sha256(open(os.path.join(ROOT, 'tools', 'norman.py'), 'rb').read()).hexdigest()[:16]
 
 for key, expected in (('schema', 1), ('kind', 'models'), ('id', '0ad-ancient'), ('source', 'hosted')):
     if manifest.get(key) != expected:
@@ -356,7 +357,7 @@ for name, entry in roster['models'].items():
     built = gltf['scenes'][gltf.get('scene', 0)].get('extras', {})
     if [built.get(key) for key in ('actor', 'pose', 'atlas', 'source', 'converter')] + [
         built.get('drop', []), built.get('turn', 0), built.get('ground', False), built.get('decimate', {}),
-        built.get('blender'), built.get('bake'), built.get('unowned', False),
+        built.get('blender'), built.get('bake'), built.get('unowned', False), built.get('maker'),
     ] != [
         entry['actor'],
         pose,
@@ -370,6 +371,7 @@ for name, entry in roster['models'].items():
         roster.get('blender') if decimate else None,
         bake,
         bool(entry.get('buildings')),
+        maker if entry['actor'].startswith('made/') else None,
     ]:
         problem(f'{name}: {model["file"]} was built otherwise than roster.json says, or by another converter')
     # A Wonder, as civ.one's 3D map draws one in each city that has it: no more than it can draw of one.

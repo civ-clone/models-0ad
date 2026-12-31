@@ -456,7 +456,7 @@ def round_shield():
     return m
 
 
-def board(wide, tall, seed):
+def board(seed):
     """A shield's picture, half its face and half its back: planks behind, and leather at the corners for its edge."""
     p = Picture(256, 256, (92, 62, 38))
     planks = grain(seed, 24, 4, 0.13)
@@ -469,7 +469,7 @@ def board(wide, tall, seed):
 
 
 def kite_picture(name, field, device):
-    p, planks = board(*KITE, 7)
+    p, planks = board(7)
     edge = 0.055
 
     def within(inset):
@@ -487,7 +487,7 @@ def kite_picture(name, field, device):
 
 
 def round_picture(name, field, device):
-    p, planks = board(1, 1, 11)
+    p, planks = board(11)
 
     def within(x, y):
         return math.hypot((x - 0.25) * 2, y - 0.5) < 0.455
@@ -577,17 +577,17 @@ def baton():
     return m
 
 
-def flag(m, z0, z1, long, v0=0.0, v1=1.0, sag=0.05, y=1):
+def flag(m, z0, z1, long):
     """A banner's cloth, flying to +y from the pole, rippled, from z1 down to z0."""
     cols = 7
     rows, uvs = [], []
     for r in range(4):
         t = r / 3
         rows.append([
-            [0.07 * math.sin(c * 1.35 + t * 0.7) * c / (cols - 1) * 1.6, y * (0.03 + long * c / (cols - 1)), z1 + (z0 - z1) * t - sag * (c / (cols - 1)) ** 2]
+            [0.07 * math.sin(c * 1.35 + t * 0.7) * c / (cols - 1) * 1.6, 0.03 + long * c / (cols - 1), z1 + (z0 - z1) * t - 0.05 * (c / (cols - 1)) ** 2]
             for c in range(cols)
         ])
-        uvs.append([(c / (cols - 1), 1 - (v0 + (v1 - v0) * t)) for c in range(cols)])
+        uvs.append([(c / (cols - 1), 1 - t) for c in range(cols)])
     m.grid(rows, uvs, both=True)
 
 
@@ -598,9 +598,9 @@ def pole(high, low=-1.9):
     return m
 
 
-def cloth(wide=1.55, tall=1.15, high=3.3):
+def cloth():
     m = Mesh()
-    flag(m, high - tall, high - 0.02, wide)
+    flag(m, 3.3 - 1.15, 3.3 - 0.02, 1.55)
     return m
 
 
@@ -696,7 +696,7 @@ def tunic(rel):
 
 # Where each thing is on 0 A.D.'s tunic texture, in shares of its width: the strip along its top (a quarter of its
 #  height), and the tunic itself, its hem at the foot.
-LEGS, WRAPS, SLEEVE = (0, 0.158), (0.158, 0.318), (0.50, 0.885)
+LEGS, SLEEVE = (0, 0.158), (0.50, 0.885)
 
 
 def grey(texel):
@@ -704,11 +704,10 @@ def grey(texel):
     return max(r, g, b) - min(r, g, b) < 26
 
 
-def dressed(name, base='skeletal/germ/tunic_legwraps_01_01.png', cloth_=(150, 110, 76), legs=(110, 84, 60), wraps=None,
-            mail=None, trim=None, sleeve=None, bare=False):
+def dressed(name, cloth_, legs, mail=None, trim=None, bare=False):
     """One body's texture. `mail` is how far down the tunic the hauberk comes, as a share of the picture's height, and
     `cloth_` what shows of the tunic under it. A colour with a 0 after it is the owner's."""
-    p = tunic(base)
+    p = tunic('skeletal/germ/tunic_legwraps_01_01.png')
     w, h = p.w, p.h
     mean = 158.0
 
@@ -725,8 +724,6 @@ def dressed(name, base='skeletal/germ/tunic_legwraps_01_01.png', cloth_=(150, 11
             if v < 0.25:
                 if LEGS[0] <= u < LEGS[1]:
                     p.rows[y][x] = dye(texel, legs)
-                elif WRAPS[0] <= u < WRAPS[1] and wraps:
-                    p.rows[y][x] = dye(texel, wraps)
                 elif SLEEVE[0] <= u < SLEEVE[1]:
                     if bare and u > 0.62:
                         # An arm, from the hand's own skin.
@@ -735,7 +732,7 @@ def dressed(name, base='skeletal/germ/tunic_legwraps_01_01.png', cloth_=(150, 11
                         k = rings(x, y, 9 * w / 512) * sum(texel[:3]) / 3 / mean
                         p.rows[y][x] = [*(c * k for c in (128, 133, 142)), 255]
                     else:
-                        p.rows[y][x] = dye(texel, sleeve or cloth_)
+                        p.rows[y][x] = dye(texel, cloth_)
                         if trim and (u > 0.845 or 0.62 < u < 0.65):
                             p.rows[y][x] = dye(texel, trim)
                 continue
@@ -833,7 +830,7 @@ def ship():
         t = r / 6
         half = 4.7 - 0.35 * math.sin(t * math.pi)
         rows.append([[half * (c / 4 - 1), -0.12 - 1.9 * math.sin(t * math.pi * 0.86 + 0.12) * math.cos((c / 4 - 1) * 1.15), 12.25 - 7.9 * t] for c in range(9)])
-        uvs.append([(0.01 + 0.98 * c / 8, 0.5 - 0.0 - 0.49 * t) for c in range(9)])
+        uvs.append([(0.01 + 0.98 * c / 8, 0.5 - 0.49 * t) for c in range(9)])
     s = Mesh()
     s.grid(rows, uvs, both=True)
     # Ropes: from the masthead to the ends and the sides, and from the sail's feet.
@@ -899,7 +896,7 @@ def ship_pictures():
 # ---- actors
 
 
-def actor(rel, mesh, texture=None, props=(), material='no_trans', colour=None, anim=None, extra=''):
+def actor(rel, mesh, texture=None, props=(), material='no_trans', colour=None, anim=None):
     write(f'actors/made/{rel}.xml', (
         '<?xml version="1.0" encoding="utf-8"?>\n<actor version="1">\n  <group>\n    '
         + (f'<variant name="base" file="{anim}">' if anim else '<variant name="base">')
@@ -944,8 +941,8 @@ def main():
 
     kite_cross = kite_shield('cross', OWNERS, cross(BONE, 0.075))
     kite_beast = kite_shield('beast', BONE, wave(OWNERS))
-    kite_shield('gold', OWNERS, wave(GOLD))
-    kite_shield('duke', OWNERS, cross(GOLD, 0.085))
+    kite_picture('gold', OWNERS, wave(GOLD))
+    kite_picture('duke', OWNERS, cross(GOLD, 0.085))
     # Slung on a back, its face outwards.
     kite().moved(turn=180, tilt=-5, to=(0, 0.42, -0.25)).save('made/kite_slung.dae')
     kite_slung = actor('kite_gold_slung', 'made/kite_slung.dae', 'made/kite_gold.png', (), OWNED)
@@ -979,8 +976,6 @@ def main():
         return actor(f'standard_{name}{how}', f'made/staff{how}.dae', 'made/stuff.png', [('root', cloth_)])
 
     # A lance's pennon, in the owner's colour, in two tails.
-    pennon = Mesh()
-    flag(pennon, 3.05, 3.75, 1.05, sag=0.02)
     pen = Picture(64, 48, OWNERS)
     pen.save('made/pennon.png')
     tails = Mesh()
@@ -1013,7 +1008,7 @@ def main():
     spear, sword = 'props/units/weapons/spear.xml', 'props/units/weapons/csword.xml'
     scabbard = 'props/units/weapons/sheath_celt_iron_e.xml'
 
-    def cloak(name, anim, colour=None):
+    def cloak(name, anim):
         """0 A.D.'s long cape, hanging as `anim` has its wearer stand, in the owner's colour."""
         return actor(f'cloak_{name}', 'props/new/capes/cape_hd_hoplite.dae', 'props/cape_hd.dds', (), OWNED, None, anim)
 

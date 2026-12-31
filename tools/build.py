@@ -99,6 +99,12 @@ for name, entry in roster['models'].items():
 
 # The converter, by its contents, as it records itself in what it writes.
 converter = hashlib.sha256(open(os.path.join(HERE, 'convert.py'), 'rb').read()).hexdigest()[:16]
+# And norman.py, by its own, as it's recorded in the models whose actors it makes.
+maker = hashlib.sha256(open(os.path.join(HERE, 'norman.py'), 'rb').read()).hexdigest()[:16]
+
+
+def is_made(entry):
+    return entry['actor'].startswith('made/')
 
 
 def glb_json(path):
@@ -143,15 +149,40 @@ def grounded(entry):
     return bool(entry.get('wonders') or entry.get('buildings'))
 
 
+def parts_of(path):
+    """A glTF binary's JSON and its buffer, as convert.py writes them."""
+    data = open(path, 'rb').read()
+    length = struct.unpack('<I', data[12:16])[0]
+    return json.loads(data[20:20 + length]), data[20 + length + 8:]
+
+
+def rewrite(path, gltf, buffer):
+    """Writes a model again, whole or not at all."""
+    text = json.dumps(gltf, separators=(',', ':')).encode()
+    while len(text) % 4:
+        text += b' '
+    with open(path + '.part', 'wb') as f:
+        f.write(struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(text) + 8 + len(buffer)))
+        f.write(struct.pack('<II', len(text), 0x4E4F534A) + text)
+        f.write(struct.pack('<II', len(buffer), 0x004E4942) + bytes(buffer))
+    os.replace(path + '.part', path)
+
+
+def signed(path):
+    """Says in a model of an actor norman.py makes which norman.py that was (`extras.maker`), and in its credit what's
+    been changed. The rest of the file is as convert.py wrote it."""
+    gltf, buffer = parts_of(path)
+    gltf['scenes'][0]['extras']['maker'] = maker
+    gltf['asset']['copyright'] += ', its clothes dyed or painted over, and dressed in parts made by dom111'
+    rewrite(path, gltf, buffer)
+
+
 def unowned(path):
     """Takes the owner's colour off a model the map draws without it (a building, laid by its box): the mask in its
     atlas's alpha is made solid, so each texel shows the colour 0 A.D. paints under its player's, and its material no
     longer asks for the colour (`extras.playerColour`). The scene says so (`extras.unowned`). The rest of the file is
     as convert.py wrote it."""
-    data = open(path, 'rb').read()
-    length = struct.unpack('<I', data[12:16])[0]
-    gltf = json.loads(data[20:20 + length])
-    binary = data[20 + length + 8:]
+    gltf, binary = parts_of(path)
 
     def chunk(kind, body):
         return struct.pack('>I', len(body)) + kind + body + struct.pack('>I', zlib.crc32(kind + body) & 0xFFFFFFFF)
@@ -191,20 +222,16 @@ def unowned(path):
     gltf['buffers'][0]['byteLength'] = len(parts)
     gltf['scenes'][0]['extras']['unowned'] = True
     gltf['asset']['copyright'] += ", its owner's colour taken off"
-    text = json.dumps(gltf, separators=(',', ':')).encode()
-    while len(text) % 4:
-        text += b' '
-    with open(path + '.part', 'wb') as f:
-        f.write(struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(text) + 8 + len(parts)))
-        f.write(struct.pack('<II', len(text), 0x4E4F534A) + text)
-        f.write(struct.pack('<II', len(parts), 0x004E4942) + bytes(parts))
-    os.replace(path + '.part', path)
+    rewrite(path, gltf, parts)
 
 
 def made(art):
     """<art_dir> with what norman.py makes beside it, in a directory of its own, so 0 A.D.'s is left as it is: its files
-    linked, not copied, where they can be."""
-    whole = os.path.join(tempfile.mkdtemp(prefix='models-0ad-'), 'art')
+    linked, not copied, where they can be. Anything norman.py made there before is left out, so it's never written
+    through a link."""
+    own = tempfile.mkdtemp(prefix='models-0ad-')
+    atexit.register(shutil.rmtree, own)
+    whole = os.path.join(own, 'art')
 
     def link(source_file, copy):
         try:
@@ -212,7 +239,7 @@ def made(art):
         except OSError:
             shutil.copyfile(source_file, copy)
 
-    shutil.copytree(os.path.realpath(art), whole, copy_function=link)
+    shutil.copytree(os.path.realpath(art), whole, copy_function=link, ignore=shutil.ignore_patterns('made'))
     result = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'norman.py'), art, whole], capture_output=True, text=True)
     if result.returncode != 0:
         sys.exit(f'norman.py: {result.stderr.strip() or result.stdout.strip()}')
@@ -221,9 +248,7 @@ def made(art):
 
 # What's built from an actor norman.py makes (`made/`) is built from 0 A.D.'s art with that beside it.
 building = [entry for name, entry in roster['models'].items() if only is None or name in only]
-making = made(options.art) if any(entry['actor'].startswith('made/') for entry in building) else None
-if making:
-    atexit.register(shutil.rmtree, os.path.dirname(making))
+making = made(options.art) if any(is_made(entry) for entry in building) else None
 
 models = {}
 
@@ -236,7 +261,7 @@ for name, entry in roster['models'].items():
                 sys.executable,
                 '-I',
                 os.path.join(HERE, 'convert.py'),
-                making if entry['actor'].startswith('made/') else options.art,
+                making if is_made(entry) else options.art,
                 entry['actor'],
                 out,
                 '--anim',
@@ -264,14 +289,16 @@ for name, entry in roster['models'].items():
         # A building is drawn in no owner's colour, so its file has none.
         if entry.get('buildings'):
             unowned(out)
+        if is_made(entry):
+            signed(out)
     elif not os.path.exists(out):
         sys.exit(f'{name}: models/{name}.glb is missing: build it')
     built = glb_json(out)['scenes'][0]['extras']
     # Taken as it is: it must have been built from the actor, in the pose and with the atlas the roster says, from the
-    #  commit it names, by this converter.
+    #  commit it names, by this converter, and this norman.py if it makes the actor.
     if [built.get(key) for key in ('actor', 'pose', 'atlas', 'source', 'converter')] + [
         built.get('drop', []), built.get('turn', 0), built.get('ground', False), built.get('decimate', {}),
-        built.get('blender'), built.get('bake'), built.get('unowned', False),
+        built.get('blender'), built.get('bake'), built.get('unowned', False), built.get('maker'),
     ] != [
         entry['actor'],
         [anim, frame],
@@ -285,6 +312,7 @@ for name, entry in roster['models'].items():
         roster.get('blender') if decimate_of(entry) else None,
         bake_of(entry),
         bool(entry.get('buildings')),
+        maker if is_made(entry) else None,
     ]:
         sys.exit(f'{name}: models/{name}.glb was built otherwise than roster.json says, or by another converter: build it')
     models[name] = {
